@@ -440,6 +440,11 @@
     .lane-target { margin: 0 0 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .lane-target strong { color: var(--green-dark); }
     .lane-turn-guidance { margin: 0 0 10px; padding: 8px 10px; border-radius: 3px; color: var(--green-dark); background: #e8eee1; font-size: 10px; font-weight: 700; line-height: 1.5; }
+    .element-puzzle { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--green); background: #fffdf7; }
+    .element-puzzle-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .element-puzzle-heading span { color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+    .element-puzzle-heading strong { color: var(--green-dark); font-size: 10px; text-align: right; }
+    .element-puzzle-clue { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .lane-challenge { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--rust); background: #fffdf7; }
     .lane-challenge-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .lane-challenge-heading span { color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
@@ -776,6 +781,13 @@
           </div>
           <p class="lane-target" id="lane-target"><strong id="lane-target-name">Lane A targets:</strong> <span id="lane-target-elements">Calcium and Magnesium</span>. Match <span id="lane-target-requirement">3</span> unique lines here to open its locks.</p>
           <p class="lane-turn-guidance" id="lane-turn-guidance" role="status" aria-live="polite">Lane A is next. Match one Calcium or Magnesium feature, then switch to Lane B.</p>
+          <section class="element-puzzle" aria-labelledby="element-puzzle-title">
+            <div class="element-puzzle-heading">
+              <span id="element-puzzle-progress">Puzzle 1 of 6 · Lane A</span>
+              <strong id="element-puzzle-title">Warm-up · Calcium</strong>
+            </div>
+            <p class="element-puzzle-clue" id="element-puzzle-clue" aria-live="polite">Match either Calcium K or Calcium H to Calcium.</p>
+          </section>
           <section class="lane-challenge" aria-labelledby="lane-challenge-heading">
             <div class="lane-challenge-heading">
               <span id="lane-challenge-heading">Lane A challenge</span>
@@ -862,6 +874,9 @@
     const laneChallengeStageOutput = document.querySelector("#lane-challenge-stage");
     const laneChallengeGuidance = document.querySelector("#lane-challenge-guidance");
     const laneChallengeStages = Array.from(document.querySelectorAll("[data-lane-stage]"));
+    const elementPuzzleProgress = document.querySelector("#element-puzzle-progress");
+    const elementPuzzleTitle = document.querySelector("#element-puzzle-title");
+    const elementPuzzleClue = document.querySelector("#element-puzzle-clue");
     const pressurePanel = document.querySelector("#geyser-pressure");
     const pressureMeter = document.querySelector("#pressure-meter");
     const pressureValue = document.querySelector("#pressure-value");
@@ -904,6 +919,14 @@
       { id: "lane-b", name: "Lane B", elements: ["Hydrogen", "Sodium"], requiredMatches: 3 }
     ];
     const challengeLockTarget = spectroscopeLanes.reduce((total, lane) => total + lane.requiredMatches, 0);
+    const challengePuzzles = [
+      { laneId: "lane-a", element: "Calcium", title: "Warm-up · Calcium", clue: "Match either Calcium K or Calcium H to Calcium." },
+      { laneId: "lane-b", element: "Hydrogen", title: "Balmer line · Hydrogen", clue: "Choose a unique Hydrogen Balmer line and identify it." },
+      { laneId: "lane-a", element: "Magnesium", title: "Composite · Magnesium", clue: "Identify the three-notch Magnesium b triplet." },
+      { laneId: "lane-b", element: "Sodium", title: "Composite · Sodium", clue: "Identify the paired Sodium D doublet." },
+      { laneId: "lane-a", element: "Calcium", title: "Precision · Calcium", clue: "Match the remaining unique Calcium line to finish the Lane A sweep." },
+      { laneId: "lane-b", element: "Hydrogen", title: "Final · Hydrogen", clue: "Identify a second, different Hydrogen Balmer line." }
+    ];
     const absorptionLines = [
       { wavelength: 393.4, marks: [393.4], label: "Calcium K", element: "Calcium" },
       { wavelength: 396.8, marks: [396.8], label: "Calcium H", element: "Calcium" },
@@ -1022,9 +1045,27 @@
       return Array.from(identifiedLines).filter((index) => lane.elements.includes(absorptionLines[index].element)).length;
     }
 
+    function nextChallengePuzzle() {
+      return challengePuzzles[identifiedLines.size] || null;
+    }
+
     function nextChallengeLane() {
-      if (identifiedLines.size >= challengeLockTarget) return null;
-      return spectroscopeLanes[identifiedLines.size % spectroscopeLanes.length];
+      const puzzle = nextChallengePuzzle();
+      return puzzle === null ? null : spectroscopeLanes.find((lane) => lane.id === puzzle.laneId);
+    }
+
+    function refreshElementPuzzle() {
+      const puzzle = nextChallengePuzzle();
+      if (puzzle === null) {
+        elementPuzzleProgress.textContent = `${challengeLockTarget} of ${challengeLockTarget} puzzles solved`;
+        elementPuzzleTitle.textContent = "All elemental puzzles solved";
+        elementPuzzleClue.textContent = "All six unique matches are locked in.";
+        return;
+      }
+      const lane = spectroscopeLanes.find((candidate) => candidate.id === puzzle.laneId);
+      elementPuzzleProgress.textContent = `Puzzle ${identifiedLines.size + 1} of ${challengePuzzles.length} · ${lane.name}`;
+      elementPuzzleTitle.textContent = puzzle.title;
+      elementPuzzleClue.textContent = puzzle.clue;
     }
 
     function refreshLaneChallenge() {
@@ -1073,7 +1114,8 @@
     }
 
     function isChallengeComplete() {
-      return spectroscopeLanes.every((lane) => laneMatchCount(lane) >= lane.requiredMatches);
+      return identifiedLines.size >= challengeLockTarget &&
+        spectroscopeLanes.every((lane) => laneMatchCount(lane) >= lane.requiredMatches);
     }
 
     function updateElementChoices() {
@@ -1096,11 +1138,12 @@
       laneTargetName.textContent = `${lane.name} targets:`;
       laneTargetElements.textContent = lane.elements.join(" and ");
       laneTargetRequirement.textContent = String(lane.requiredMatches);
+      const puzzle = nextChallengePuzzle();
       laneTurnGuidance.textContent = nextLane === null
-        ? "All six locks are open."
+        ? "All six elemental puzzles are solved."
         : isNextLane
-          ? `${nextLane.name} is next. Match one ${nextLane.elements.join(" or ")} feature, then switch lanes.`
-          : `${nextLane.name} is next. Switch lanes before selecting an absorption line.`;
+          ? `Puzzle ${identifiedLines.size + 1} of ${challengePuzzles.length}: match a ${puzzle.element} feature, then switch lanes.`
+          : `${nextLane.name} is next for Puzzle ${identifiedLines.size + 1}. Switch lanes to match a ${puzzle.element} feature.`;
       laneButtons.forEach((button) => {
         const buttonLane = spectroscopeLanes.find((candidate) => candidate.id === button.dataset.laneButton);
         const buttonMatched = laneMatchCount(buttonLane);
@@ -1127,6 +1170,7 @@
       });
       updateElementChoices();
       refreshLaneChallenge();
+      refreshElementPuzzle();
     }
 
     function switchLane(laneId) {
@@ -1142,10 +1186,11 @@
         lane.elements.includes(line.element) && !identifiedLines.has(index)
       );
       const nextLane = nextChallengeLane();
+      const puzzle = nextChallengePuzzle();
       lineDetail.textContent = nextLane !== null && nextLane.id !== lane.id
-        ? `${nextLane.name} has the next lock. Switch lanes before selecting another line.`
+        ? `${nextLane.name} has Puzzle ${identifiedLines.size + 1}. Switch lanes before selecting a line.`
         : hasUnidentifiedLines
-          ? `${lane.name} active. Select a ${lane.elements.join(" or ")} line, then match its element.`
+          ? `${lane.name} active. Select a ${puzzle.element} feature, then identify its element.`
           : `${lane.name} targets are identified. Switch lanes to continue the challenge.`;
     }
 
@@ -1372,10 +1417,11 @@
       }
       const line = absorptionLines[selectedLineIndex];
       const expectedLane = nextChallengeLane();
-      if (expectedLane === null || activeLaneId !== expectedLane.id || !activeLane().elements.includes(line.element)) return;
+      const puzzle = nextChallengePuzzle();
+      if (expectedLane === null || puzzle === null || activeLaneId !== expectedLane.id || !activeLane().elements.includes(line.element)) return;
       const chosenButton = elementButtons.find((button) => button.dataset.element === element);
       if (!chosenButton) return;
-      if (element !== line.element) {
+      if (element !== line.element || element !== puzzle.element) {
         const brokenStreak = comboStreak;
         comboStreak = 0;
         refreshElementLocks();
@@ -1385,7 +1431,10 @@
         elementButtons.forEach((button) => button.classList.toggle("is-error", button === chosenButton));
         lineDetail.classList.remove("is-success");
         lineDetail.classList.add("is-error");
-        lineDetail.textContent = `${brokenStreak > 0 ? `Your ${brokenStreak}x combo is broken. ` : ""}Not quite. The ${line.label} at ${wavelengthRange(line)} belongs to a different element. Try another match.`;
+        const errorMessage = element !== line.element
+          ? `Not quite. The ${line.label} at ${wavelengthRange(line)} belongs to a different element. Try another match.`
+          : `That line is ${line.element}, but Puzzle ${identifiedLines.size + 1} needs ${puzzle.element}. It was not scored.`;
+        lineDetail.textContent = `${brokenStreak > 0 ? `Your ${brokenStreak}x combo is broken. ` : ""}${errorMessage}`;
         return;
       }
 
