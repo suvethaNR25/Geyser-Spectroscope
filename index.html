@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eddf">
+  <title>Geyser Spectroscope — Field Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3eddf;
+      --paper-light: #fbf8f0;
+      --ink: #292b23;
+      --muted: #77786b;
+      --green: #475b43;
+      --green-dark: #30402f;
+      --rust: #bd6447;
+      --line: #ded8c9;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 75% 38%, rgba(221, 193, 145, .2), transparent 36rem),
+        var(--paper);
+      font-family: var(--sans);
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1200px, calc(100% - 72px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 19px;
+      letter-spacing: -.4px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--green);
+      border-radius: 50%;
+      color: var(--green);
+    }
+
+    .brand-mark svg { width: 18px; height: 18px; }
+
+    .top-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .top-note::before {
+      width: 7px;
+      height: 7px;
+      content: "";
+      background: var(--rust);
+      border-radius: 50%;
+    }
+
+    main { flex: 1; }
+
+    .hero {
+      min-height: 475px;
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      align-items: center;
+      gap: 30px;
+      padding: 38px 0 24px;
+    }
+
+    .hero-copy { position: relative; z-index: 1; padding-bottom: 4px; }
+
+    .eyebrow {
+      margin: 0 0 22px;
+      color: var(--rust);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2.3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 500px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(46px, 5.5vw, 72px);
+      font-weight: 400;
+      letter-spacing: -3.2px;
+      line-height: .99;
+    }
+
+    h1 span { color: var(--green); font-style: italic; }
+
+    .intro {
+      max-width: 415px;
+      margin: 22px 0 25px;
+      color: #66675d;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .start-button {
+      min-height: 51px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      padding: 0 21px;
+      border: 0;
+      border-radius: 4px;
+      color: #fffdf6;
+      background: var(--green);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .start-button:hover { background: var(--green-dark); transform: translateY(-2px); }
+    .start-button:focus-visible { outline: 3px solid #c17a5f; outline-offset: 3px; }
+    .start-button svg { width: 15px; height: 15px; }
+
+    .hero-art {
+      position: relative;
+      width: 100%;
+      max-width: 610px;
+      justify-self: end;
+      overflow: hidden;
+      border-radius: 48% 48% 3px 3px;
+      background: linear-gradient(#eadcc3, #e4d4b8);
+    }
+
+    .hero-art::before {
+      position: absolute;
+      top: 18.9%;
+      left: 61.7%;
+      width: 15.3%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #d89a6d;
+      content: "";
+    }
+
+    .hero-art svg { position: relative; z-index: 1; width: 100%; height: auto; display: block; }
+
+    .instructions {
+      padding: 23px 0 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .instruction-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 17px;
+    }
+
+    .instruction-heading h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .instruction-heading span {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 35px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .step-number {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #c8c0af;
+      border-radius: 50%;
+      color: var(--green);
+      font-family: var(--serif);
+      font-size: 14px;
+    }
+
+    .step h3 { margin: 2px 0 5px; font-size: 12px; font-weight: 700; }
+    .step p { max-width: 255px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+    footer {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      color: #898779;
+      font-size: 9px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .footer-coordinate { font-variant-numeric: tabular-nums; }
+
+    .status {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 2;
+      max-width: min(360px, calc(100vw - 48px));
+      padding: 14px 18px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 4px;
+      color: #fffdf6;
+      background: var(--green-dark);
+      box-shadow: 0 8px 28px rgba(34, 39, 31, .2);
+      font-size: 12px;
+      line-height: 1.5;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .status.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 40px, 580px); }
+      .topbar { height: 72px; }
+      .top-note { max-width: 145px; font-size: 8px; letter-spacing: 1px; }
+      .hero { grid-template-columns: 1fr; gap: 26px; padding: 42px 0 30px; }
+      .hero-copy { order: 1; }
+      .hero-art { order: 0; width: min(100%, 480px); justify-self: center; }
+      .eyebrow { margin-bottom: 15px; }
+      h1 { font-size: clamp(48px, 12vw, 68px); }
+      .intro { margin: 17px 0 20px; }
+      .steps { gap: 20px; }
+    }
+
+    @media (max-width: 520px) {
+      .page { width: calc(100% - 36px); }
+      .brand { font-size: 16px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .top-note { max-width: none; gap: 5px; font-size: 7px; letter-spacing: .4px; }
+      .hero { padding-top: 30px; gap: 22px; }
+      .steps { grid-template-columns: 1fr; gap: 16px; }
+      .step p { max-width: none; }
+      .instruction-heading span { font-size: 7px; letter-spacing: 1px; }
+      footer { min-height: 52px; font-size: 7px; letter-spacing: .5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Geyser Spectroscope home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v18M5.5 7.5l13 9M18.5 7.5l-13 9" stroke="currentColor" stroke-width="1.25"/>
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.25"/>
+            <circle cx="12" cy="12" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        Geyser Spectroscope
+      </a>
+      <div class="top-note">Field guide <span>·</span> expedition 01</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow">The field is calling</p>
+          <h1 id="page-title">Read the<br><span>breath</span> of the Earth.</h1>
+          <p class="intro">A hidden geothermal basin is alive with clues. Set up your spectroscope, read the colors in the steam, and discover what the springs are made of.</p>
+          <button class="start-button" id="start-button" type="button">
+            <span>Start expedition</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="hero-art">
+          <svg viewBox="0 0 640 440" role="img" aria-labelledby="art-title art-description" xmlns="http://www.w3.org/2000/svg">
+            <title id="art-title">A field spectroscope overlooking a geothermal basin</title>
+            <desc id="art-description">A brass spectroscope stands before steaming hot springs, layered volcanic hills, and a warm rising sun.</desc>
+            <defs>
+              <linearGradient id="water" x1="343" y1="294" x2="343" y2="405" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8b9b81"/>
+                <stop offset="1" stop-color="#556b60"/>
+              </linearGradient>
+              <linearGradient id="brass" x1="194" y1="191" x2="390" y2="343" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#c59b59"/>
+                <stop offset=".5" stop-color="#8f6c3e"/>
+                <stop offset="1" stop-color="#664c32"/>
+              </linearGradient>
+              <clipPath id="scene"><path d="M0 0h640v440H0z"/></clipPath>
+            </defs>
+            <g clip-path="url(#scene)">
+              <circle cx="444" cy="132" r="68" stroke="#d89a6d" stroke-opacity=".23"/>
+              <path d="M0 258 104 172l75 59 94-126 103 131 68-78 102 93 94-54v137H0V258Z" fill="#a98c6b"/>
+              <path d="m229 153 44-48 38 49-20-10-17 8-16-9-15 12-14-2Z" fill="#e7d8bd"/>
+              <path d="m369 237 75-79 51 49 46-18 99 72v98H0v-48l101-60 88 32 70-54 57 29 53-21Z" fill="#7a8068"/>
+              <path d="M0 316c91-45 153-24 229-10 78 14 112-17 190-10 83 7 136 50 221 30v114H0V316Z" fill="#596b56"/>
+              <path d="M207 342c41-44 97-55 147-45 50 10 92 25 139 13 40-10 88-5 147 17v113H168l39-98Z" fill="url(#water)"/>
+              <path d="M247 368c43-13 72-13 104-3m-77 24c58-15 91-11 134-1m-47-51c41 7 66 8 104-2" stroke="#c6b58d" stroke-width="2" stroke-linecap="round"/>
+              <path d="M313 276c-16-17 8-23-1-40-7-13 13-21 7-35m26 68c-14-18 10-26 4-40-6-14 11-22 5-36m30 88c-14-17 9-25 2-38-6-13 10-20 5-33" fill="none" stroke="#f8f0dd" stroke-linecap="round" stroke-width="5" opacity=".76"/>
+              <path d="M313 276c-16-17 8-23-1-40-7-13 13-21 7-35m26 68c-14-18 10-26 4-40-6-14 11-22 5-36m30 88c-14-17 9-25 2-38-6-13 10-20 5-33" fill="none" stroke="#fffaf0" stroke-linecap="round" stroke-width="2" opacity=".9"/>
+              <path d="M0 397c86-27 139-8 217 18l-16 25H0v-43Zm459 14c65-33 113-25 181-8v37H438l21-29Z" fill="#455746"/>
+              <g aria-hidden="true">
+                <path d="m112 333 31-4 31 8 10 10-78 4-8-8 14-10Z" fill="#343a30"/>
+                <path d="m128 345-13 76m45-74 17 74m-45-72 1 71" stroke="#343a30" stroke-width="6" stroke-linecap="round"/>
+                <path d="m119 336 3-44 13-10 14 10 3 39" fill="url(#brass)" stroke="#624e35" stroke-width="2"/>
+                <path d="m126 291 4-52 15-6 10 7-8 54" fill="#9b7545" stroke="#624e35" stroke-width="2"/>
+                <path d="m130 239-6-20 6-9 22-1 6 8-3 19" fill="#80613e" stroke="#624e35" stroke-width="2"/>
+                <path d="m131 214-2-14 8-8 11 2 6 9-2 12" fill="#c6a466" stroke="#624e35" stroke-width="2"/>
+                <path d="M134 201c3-10 8-11 13-1" fill="none" stroke="#f0d7a1" stroke-width="2"/>
+                <path d="m128 253 23-5m-25 60 17 2m-30 37 56 4" stroke="#d7bb80" stroke-linecap="round" stroke-width="2"/>
+                <path d="m133 260 13-4m-13 11 13-4m-13 11 13-4m-13 11 13-4" stroke="#e1c98f" stroke-linecap="round" stroke-width="1.5" opacity=".8"/>
+                <rect x="154" y="221" width="56" height="18" rx="8" fill="#b58d50" stroke="#624e35" stroke-width="2"/>
+                <path d="m202 222 26 2 5 7-5 7-28-1" fill="#6f5336" stroke="#4d4230" stroke-width="2"/>
+                <path d="m160 225 41 2" stroke="#e8cf99" stroke-width="2" opacity=".9"/>
+                <circle cx="172" cy="230" r="5" fill="#465a4a" stroke="#dcc28a" stroke-width="2"/>
+                <path d="m143 295 20-5 13 11-4 18-21 8-13-10 5-22Z" fill="#7e6240" stroke="#4e4936" stroke-width="2"/>
+                <path d="m150 303 15-4m-17 10 17-4" stroke="#dfc38d" stroke-width="2"/>
+              </g>
+              <g transform="translate(422 303)">
+                <rect width="150" height="33" rx="3" fill="#f3eddf" opacity=".93"/>
+                <text x="12" y="13" fill="#77786b" font-family="Arial,sans-serif" font-size="7" font-weight="700" letter-spacing="1.3">VISIBLE SPECTRUM</text>
+                <path d="M13 24h21" stroke="#7952a3" stroke-width="3" stroke-linecap="round"/>
+                <path d="M39 24h21" stroke="#5379aa" stroke-width="3" stroke-linecap="round"/>
+                <path d="M65 24h21" stroke="#659778" stroke-width="3" stroke-linecap="round"/>
+                <path d="M91 24h21" stroke="#c9a84e" stroke-width="3" stroke-linecap="round"/>
+                <path d="M117 24h21" stroke="#bd6447" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <path d="M20 24h55m-55 6h28M563 386h48m-48 6h29" stroke="#fff9ed" stroke-opacity=".45"/>
+              <text x="22" y="410" fill="#f3eddf" font-family="Arial,sans-serif" font-size="8" font-weight="700" letter-spacing="1.6">ALT. 2,840 M</text>
+              <text x="22" y="425" fill="#e7dfce" font-family="Arial,sans-serif" font-size="7" letter-spacing="1.2">BASIN 04 / FIELD STATION</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="instructions" aria-labelledby="instructions-title">
+        <div class="instruction-heading">
+          <h2 id="instructions-title">Your field notes</h2>
+          <span>A small guide to reading the springs</span>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="step-number">01</span>
+            <div><h3>Find a plume</h3><p>Choose a steaming spring in the basin to collect a sample.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-number">02</span>
+            <div><h3>Read the spectrum</h3><p>Look for bright spectral lines through your spectroscope.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-number">03</span>
+            <div><h3>Identify the elements</h3><p>Match the colors to your field guide and log each discovery.</p></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Geothermal survey · field station 04</span>
+      <span class="footer-coordinate">38° 38′ S &nbsp; 69° 02′ W</span>
+    </footer>
+  </div>
+  <div class="status" id="start-status" role="status" aria-live="polite"></div>
+  <script>
+    const startButton = document.querySelector("#start-button");
+    const status = document.querySelector("#start-status");
+
+    startButton.addEventListener("click", () => {
+      status.textContent = "Expedition 01 is ready. Find a steaming spring to begin your survey.";
+      status.classList.add("is-visible");
+      startButton.querySelector("span").textContent = "Expedition ready";
+    });
+  </script>
+</body>
+</html>
