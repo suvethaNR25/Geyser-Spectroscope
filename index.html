@@ -348,6 +348,18 @@
     .element-choice span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
     .element-choice.is-correct { border-color: var(--green); background: #e8eee1; }
     .element-choice.is-error { border-color: #bd6447; background: #f7e9e1; }
+    .element-choice.is-unlocked { border-color: var(--green); }
+    .element-choice .element-lock-state {
+      display: inline-block; margin-top: 8px; padding: 3px 5px; border-radius: 2px;
+      color: #77786b; background: #eee9dc; font-size: 8px; font-weight: 700;
+      letter-spacing: .5px; text-transform: uppercase;
+    }
+    .element-choice.is-unlocked .element-lock-state { color: #fffdf6; background: var(--green); }
+    .survey-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 12px; }
+    .survey-stat { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: #fffdf7; }
+    .survey-stat span { display: block; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    .survey-stat output { display: block; margin-top: 4px; color: var(--green-dark); font: 400 20px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+    .combo-reward { min-height: 18px; margin: 0 0 12px; color: var(--rust); font-size: 11px; font-weight: 700; }
     .spectrum-lab.is-locked .spectrum-plot { opacity: .36; filter: grayscale(.55); }
     .spectrum-lab.is-locked .line-detail { color: var(--muted); }
 
@@ -381,6 +393,9 @@
       .expedition-controls { gap: 9px; }
       .rotation-button, .reset-button { min-width: 38px; min-height: 38px; padding: 0 8px; }
       .alignment-result { align-items: start; flex-direction: column; }
+      .survey-stat { padding: 9px 7px; }
+      .survey-stat span { font-size: 8px; letter-spacing: .3px; }
+      .survey-stat output { font-size: 18px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -592,17 +607,27 @@
         <div class="element-choices" id="element-choices" aria-label="Element choices">
           <button class="element-choice" type="button" data-element="Hydrogen" aria-label="Identify as Hydrogen, H">
             <strong>H</strong><span>Hydrogen</span>
+            <span class="element-lock-state" data-lock-state>LOCKED 0/4</span>
           </button>
           <button class="element-choice" type="button" data-element="Sodium" aria-label="Identify as Sodium, Na">
             <strong>Na</strong><span>Sodium</span>
+            <span class="element-lock-state" data-lock-state>LOCKED 0/1</span>
           </button>
           <button class="element-choice" type="button" data-element="Calcium" aria-label="Identify as Calcium, Ca">
             <strong>Ca</strong><span>Calcium</span>
+            <span class="element-lock-state" data-lock-state>LOCKED 0/2</span>
           </button>
           <button class="element-choice" type="button" data-element="Magnesium" aria-label="Identify as Magnesium, Mg">
             <strong>Mg</strong><span>Magnesium</span>
+            <span class="element-lock-state" data-lock-state>LOCKED 0/1</span>
           </button>
         </div>
+        <div class="survey-stats" aria-label="Survey rewards">
+          <div class="survey-stat"><span>Element locks</span><output id="element-lock-count">0/4</output></div>
+          <div class="survey-stat"><span>Combo streak</span><output id="combo-streak">0x</output></div>
+          <div class="survey-stat"><span>Field score</span><output id="field-score">0</output></div>
+        </div>
+        <p class="combo-reward" id="combo-reward">Match 3 unique lines in a row for +200 points; complete an element lock for +250.</p>
         <p class="control-hint" id="spectrum-progress">0 of 8 absorption features identified.</p>
       </section>
       <p class="control-hint">Drag the scene or use ← / → to rotate; hold Shift for 5° steps. Use the slider for fine adjustment, or press Home to reset.</p>
@@ -626,6 +651,10 @@
     const spectrumBand = document.querySelector("#spectrum-band");
     const lineDetail = document.querySelector("#line-detail");
     const spectrumProgress = document.querySelector("#spectrum-progress");
+    const elementLockCountOutput = document.querySelector("#element-lock-count");
+    const comboStreakOutput = document.querySelector("#combo-streak");
+    const fieldScoreOutput = document.querySelector("#field-score");
+    const comboReward = document.querySelector("#combo-reward");
     const elementButtons = Array.from(document.querySelectorAll(".element-choice"));
     const source = { x: 600, y: 158 };
     const pivot = { x: 250, y: 315 };
@@ -643,10 +672,21 @@
     ];
     const lineButtons = [];
     const identifiedLines = new Set();
+    const unlockedElements = new Set();
+    const elementProgress = new Map(elementButtons.map((button) => [
+      button.dataset.element,
+      {
+        button,
+        total: absorptionLines.filter((line) => line.element === button.dataset.element).length,
+        status: button.querySelector("[data-lock-state]")
+      }
+    ]));
     let rotation = 0;
     let dragStart = null;
     let selectedLineIndex = null;
     let spectrumAligned = false;
+    let comboStreak = 0;
+    let fieldScore = 0;
 
     absorptionLines.forEach((line, index) => {
       line.marks.forEach((wavelength) => {
@@ -671,12 +711,16 @@
       if (event.detail === 0 || !spectrumAligned) return;
       const bounds = spectrumBand.getBoundingClientRect();
       const wavelength = 380 + ((event.clientX - bounds.left) / bounds.width) * 320;
-      const nearestIndex = absorptionLines.reduce((nearest, line, index) => {
-        return Math.abs(line.wavelength - wavelength) < Math.abs(absorptionLines[nearest].wavelength - wavelength)
-          ? index
-          : nearest;
-      }, 0);
-      selectAbsorptionLine(nearestIndex);
+      const availableLines = absorptionLines
+        .map((line, index) => ({ line, index }))
+        .filter(({ index }) => !identifiedLines.has(index));
+      if (availableLines.length === 0) return;
+      const nearest = availableLines.reduce((candidate, current) => {
+        return Math.abs(current.line.wavelength - wavelength) < Math.abs(candidate.line.wavelength - wavelength)
+          ? current
+          : candidate;
+      });
+      selectAbsorptionLine(nearest.index);
     });
 
     function wrapAngle(degrees) {
@@ -714,7 +758,30 @@
       return first === last ? `${first} nm` : `${first}-${last} nm`;
     }
 
+    function refreshElementLocks() {
+      elementProgress.forEach((progress, element) => {
+        const matched = Array.from(identifiedLines).filter((index) => absorptionLines[index].element === element).length;
+        const unlocked = matched === progress.total;
+        progress.status.textContent = `${unlocked ? "UNLOCKED" : "LOCKED"} ${matched}/${progress.total}`;
+        progress.button.classList.toggle("is-unlocked", unlocked);
+        progress.button.setAttribute(
+          "aria-label",
+          `Identify as ${element}, ${progress.button.querySelector("strong").textContent}. Element lock ${unlocked ? "unlocked" : "locked"}, ${matched} of ${progress.total} lines matched.`
+        );
+      });
+      elementLockCountOutput.textContent = `${unlockedElements.size}/${elementProgress.size}`;
+      comboStreakOutput.textContent = `${comboStreak}x`;
+      fieldScoreOutput.textContent = String(fieldScore);
+    }
+
     function selectAbsorptionLine(index) {
+      if (identifiedLines.has(index)) {
+        selectedLineIndex = null;
+        lineButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+        lineDetail.textContent = `${absorptionLines[index].label} is already identified and locked in.`;
+        updateElementChoices();
+        return;
+      }
       selectedLineIndex = index;
       lineButtons.forEach((button, lineIndex) => {
         button.setAttribute("aria-pressed", String(lineIndex === index));
@@ -730,28 +797,59 @@
       if (selectedLineIndex === null) return;
       const line = absorptionLines[selectedLineIndex];
       const chosenButton = elementButtons.find((button) => button.dataset.element === element);
+      if (!chosenButton) return;
       if (element !== line.element) {
+        const brokenStreak = comboStreak;
+        comboStreak = 0;
+        refreshElementLocks();
+        comboReward.textContent = brokenStreak > 0
+          ? `Combo broken at ${brokenStreak}x. Match 3 unique lines in a row to earn +200 points.`
+          : "No points for a mismatch. Match 3 unique lines in a row for +200 combo points.";
         elementButtons.forEach((button) => button.classList.toggle("is-error", button === chosenButton));
         lineDetail.classList.remove("is-success");
         lineDetail.classList.add("is-error");
-        lineDetail.textContent = `Not quite. The ${line.label} at ${wavelengthRange(line)} belongs to a different element. Try another match.`;
+        lineDetail.textContent = `${brokenStreak > 0 ? `Your ${brokenStreak}x combo is broken. ` : ""}Not quite. The ${line.label} at ${wavelengthRange(line)} belongs to a different element. Try another match.`;
         return;
       }
 
       identifiedLines.add(selectedLineIndex);
-      chosenButton.classList.add("is-correct");
+      comboStreak += 1;
+      fieldScore += 100;
+      const rewards = ["+100 points"];
+      if (comboStreak % 3 === 0) {
+        fieldScore += 200;
+        rewards.push(`+200 combo bonus at ${comboStreak}x`);
+      }
+      const elementState = elementProgress.get(line.element);
+      const matchedForElement = Array.from(identifiedLines).filter((index) => absorptionLines[index].element === line.element).length;
+      if (matchedForElement === elementState.total && !unlockedElements.has(line.element)) {
+        unlockedElements.add(line.element);
+        fieldScore += 250;
+        rewards.push(`+250 ${line.element} lock reward`);
+      }
+      refreshElementLocks();
       lineDetail.classList.remove("is-error");
       lineDetail.classList.add("is-success");
       const lineButton = lineButtons[selectedLineIndex];
       lineButton.classList.add("is-identified");
+      lineButton.disabled = true;
       lineButton.setAttribute("aria-label", `${line.label}, ${wavelengthRange(line)}, identified as ${line.element}`);
       lineButton.setAttribute("aria-pressed", "false");
       elementButtons.forEach((button) => button.classList.remove("is-error", "is-correct"));
+      chosenButton.classList.add("is-correct");
+      const remainingCombo = 3 - (comboStreak % 3);
+      comboReward.textContent = comboStreak % 3 === 0
+        ? `${comboStreak}x COMBO! +200 bonus points. Keep the streak alive.`
+        : `${comboStreak}x streak. ${remainingCombo} more correct match${remainingCombo === 1 ? "" : "es"} for +200 combo points.`;
+      const elementUnlocked = unlockedElements.has(line.element) && matchedForElement === elementState.total;
+      if (elementUnlocked) {
+        comboReward.textContent = `${line.element} lock opened! +250 points. ${comboReward.textContent}`;
+      }
       if (identifiedLines.size === absorptionLines.length) {
-        lineDetail.textContent = "Survey complete. You identified every absorption feature in the sample.";
+        lineDetail.textContent = `Survey complete! ${rewards.join(", ")}. Final field score: ${fieldScore}.`;
         spectrumGuidance.textContent = "All eight features are logged. The sample contains Hydrogen, Sodium, Calcium, and Magnesium.";
       } else {
-        lineDetail.textContent = `Correct. ${line.element} matches the ${line.label} at ${wavelengthRange(line)}. Select another dark feature to continue.`;
+        lineDetail.textContent = `Correct lock: ${line.element} matches ${line.label} at ${wavelengthRange(line)}. ${rewards.join(", ")}. Select another feature.`;
       }
       spectrumProgress.textContent = `${identifiedLines.size} of ${absorptionLines.length} absorption features identified.`;
       selectedLineIndex = null;
@@ -765,7 +863,7 @@
       }
       spectrumAligned = aligned;
       spectrumLab.classList.toggle("is-locked", !aligned);
-      lineButtons.forEach((button) => { button.disabled = !aligned; });
+      lineButtons.forEach((button, index) => { button.disabled = !aligned || identifiedLines.has(index); });
       spectrumGuidance.textContent = aligned
         ? "White light separates into a rainbow; dark notches mark absorbed wavelengths. Select a notch, then identify its element."
         : "Align the spectroscope to capture light and reveal the spectrum.";
@@ -840,6 +938,7 @@
     });
     stage.addEventListener("pointerup", () => { dragStart = null; });
     stage.addEventListener("pointercancel", () => { dragStart = null; });
+    refreshElementLocks();
     setRotation(rotation);
   </script>
 </body>
