@@ -23,3 +23,7 @@ Each unique correct match is worth 100 points. Match three in a row for a
 200-point combo; a wrong answer breaks the streak. Matching every feature for
 an element opens its lock for a 250-point bonus. Identified lines cannot be
 scored twice.
+
+Level 1 is a five-lock challenge with a 90-second countdown that starts when
+you select your first absorption line. Open five unique locks before time runs
+out to see the completion screen; if time expires, retry the level.

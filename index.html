@@ -360,6 +360,38 @@
     .survey-stat span { display: block; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
     .survey-stat output { display: block; margin-top: 4px; color: var(--green-dark); font: 400 20px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
     .combo-reward { min-height: 18px; margin: 0 0 12px; color: var(--rust); font-size: 11px; font-weight: 700; }
+    .challenge-hud { margin: 16px 0 18px; padding: 14px; border: 1px solid var(--line); border-radius: 5px; background: #f5f0e5; }
+    .challenge-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .challenge-kicker { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .challenge-count { margin-left: 8px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .challenge-timer { display: flex; align-items: center; gap: 8px; }
+    .challenge-timer span { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .8px; }
+    .challenge-countdown { min-width: 46px; color: var(--green-dark); font: 700 20px/1 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
+    .challenge-countdown.is-urgent { color: #b24632; animation: timer-pulse 1s ease-in-out infinite alternate; }
+    .challenge-lock-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .challenge-lock {
+      display: grid; justify-items: center; gap: 4px; min-height: 46px; padding: 7px 3px;
+      border: 1px solid #d5cbb7; border-radius: 3px; color: #77786b; background: #ebe6da;
+      transition: color .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .challenge-lock-number { font: 700 13px/1 var(--serif); }
+    .challenge-lock-state { font-size: 7px; font-weight: 700; letter-spacing: .5px; }
+    .challenge-lock.is-open { border-color: var(--green); color: #fffdf6; background: var(--green); }
+    .challenge-timer-hint { margin: 10px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .level-result { padding: clamp(24px, 6vw, 52px) clamp(8px, 3vw, 24px); text-align: center; }
+    .level-result[hidden] { display: none !important; }
+    .level-result-kicker { color: var(--rust); font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .level-result h2 { margin: 12px 0; font: 400 clamp(34px, 7vw, 54px)/1.05 var(--serif); }
+    .level-result-copy { max-width: 470px; margin: 0 auto 24px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .level-result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 auto 22px; max-width: 560px; }
+    .level-result-stat { padding: 13px 8px; border: 1px solid var(--line); border-radius: 4px; background: #fffdf7; }
+    .level-result-stat span { display: block; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+    .level-result-stat strong { display: block; margin-top: 7px; color: var(--green-dark); font: 400 24px/1 var(--serif); }
+    .level-result-reward { min-height: 20px; margin: 0 0 22px; color: var(--green); font-size: 12px; font-weight: 700; }
+    .level-result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .level-result.is-failed .level-result-kicker { color: #a64f37; }
+    .level-result.is-failed .level-result-stat strong { color: #a64f37; }
+    @keyframes timer-pulse { to { opacity: .58; } }
     .spectrum-lab.is-locked .spectrum-plot { opacity: .36; filter: grayscale(.55); }
     .spectrum-lab.is-locked .line-detail { color: var(--muted); }
 
@@ -399,7 +431,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
     }
   </style>
 </head>
@@ -523,6 +559,22 @@
   </div>
   <dialog class="expedition-dialog" id="expedition-dialog" aria-labelledby="expedition-title">
     <div class="expedition-content">
+      <section class="level-result" id="level-result" hidden aria-labelledby="level-result-title">
+        <p class="level-result-kicker" id="level-result-kicker">Level 1 complete</p>
+        <h2 id="level-result-title" tabindex="-1">Five locks opened</h2>
+        <p class="level-result-copy" id="level-result-copy">You matched five absorption features before the countdown ended.</p>
+        <div class="level-result-stats">
+          <div class="level-result-stat"><span>Field score</span><strong id="result-score">0</strong></div>
+          <div class="level-result-stat"><span>Best combo</span><strong id="result-combo">0x</strong></div>
+          <div class="level-result-stat"><span>Time left</span><strong id="result-time">1:30</strong></div>
+        </div>
+        <p class="level-result-reward" id="level-result-reward"></p>
+        <div class="level-result-actions">
+          <button class="start-button" id="retry-challenge" type="button">Play Level 1 again</button>
+          <button class="reset-button" id="exit-challenge" type="button">Return to field guide</button>
+        </div>
+      </section>
+      <div id="challenge-content">
       <div class="expedition-heading">
         <div>
           <h2 id="expedition-title">Find the light</h2>
@@ -594,6 +646,26 @@
       <section class="spectrum-lab is-locked" id="spectrum-lab" aria-labelledby="spectrum-title">
         <h3 id="spectrum-title">Read the absorption spectrum</h3>
         <p class="spectrum-intro" id="spectrum-guidance">Align the spectroscope to capture light and reveal the spectrum.</p>
+        <div class="challenge-hud" aria-label="Level 1 five-lock challenge">
+          <div class="challenge-heading">
+            <div>
+              <span class="challenge-kicker">Level 1 · Five locks</span>
+              <output class="challenge-count" id="challenge-lock-count">0/5 opened</output>
+            </div>
+            <div class="challenge-timer">
+              <span>TIME</span>
+              <output class="challenge-countdown" id="challenge-countdown" role="timer" aria-label="Time remaining">1:30</output>
+            </div>
+          </div>
+          <ol class="challenge-lock-track" aria-label="Five challenge locks">
+            <li class="challenge-lock" data-challenge-lock aria-label="Lock 1, sealed"><span class="challenge-lock-number">01</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock aria-label="Lock 2, sealed"><span class="challenge-lock-number">02</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock aria-label="Lock 3, sealed"><span class="challenge-lock-number">03</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock aria-label="Lock 4, sealed"><span class="challenge-lock-number">04</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock aria-label="Lock 5, sealed"><span class="challenge-lock-number">05</span><span class="challenge-lock-state">SEALED</span></li>
+          </ol>
+          <p class="challenge-timer-hint" id="challenge-timer-hint">Open five unique absorption locks in 90 seconds. The timer starts with your first line selection.</p>
+        </div>
         <div class="spectrum-plot">
           <div class="spectrum-band" id="spectrum-band" role="group" aria-label="Visible spectrum from 380 to 700 nanometers">
           </div>
@@ -631,11 +703,27 @@
         <p class="control-hint" id="spectrum-progress">0 of 8 absorption features identified.</p>
       </section>
       <p class="control-hint">Drag the scene or use ← / → to rotate; hold Shift for 5° steps. Use the slider for fine adjustment, or press Home to reset.</p>
+      </div>
     </div>
   </dialog>
   <script>
     const startButton = document.querySelector("#start-button");
     const dialog = document.querySelector("#expedition-dialog");
+    const challengeContent = document.querySelector("#challenge-content");
+    const levelResult = document.querySelector("#level-result");
+    const levelResultKicker = document.querySelector("#level-result-kicker");
+    const levelResultTitle = document.querySelector("#level-result-title");
+    const levelResultCopy = document.querySelector("#level-result-copy");
+    const levelResultReward = document.querySelector("#level-result-reward");
+    const resultScore = document.querySelector("#result-score");
+    const resultCombo = document.querySelector("#result-combo");
+    const resultTime = document.querySelector("#result-time");
+    const challengeLockCountOutput = document.querySelector("#challenge-lock-count");
+    const challengeLocks = Array.from(document.querySelectorAll("[data-challenge-lock]"));
+    const challengeCountdown = document.querySelector("#challenge-countdown");
+    const challengeTimerHint = document.querySelector("#challenge-timer-hint");
+    const retryChallengeButton = document.querySelector("#retry-challenge");
+    const exitChallengeButton = document.querySelector("#exit-challenge");
     const closeButton = document.querySelector("#close-expedition");
     const stage = document.querySelector("#aim-stage");
     const scopeGroup = document.querySelector("#scope-group");
@@ -660,6 +748,8 @@
     const pivot = { x: 250, y: 315 };
     const objective = { x: 168, y: -94 };
     const alignmentTolerance = 1.5;
+    const challengeLockTarget = 5;
+    const challengeDurationSeconds = 90;
     const absorptionLines = [
       { wavelength: 393.4, marks: [393.4], label: "Calcium K", element: "Calcium" },
       { wavelength: 396.8, marks: [396.8], label: "Calcium H", element: "Calcium" },
@@ -686,7 +776,13 @@
     let selectedLineIndex = null;
     let spectrumAligned = false;
     let comboStreak = 0;
+    let bestCombo = 0;
     let fieldScore = 0;
+    let timerStarted = false;
+    let challengeEnded = false;
+    let remainingSeconds = challengeDurationSeconds;
+    let countdownDeadline = 0;
+    let countdownInterval = null;
 
     absorptionLines.forEach((line, index) => {
       line.marks.forEach((wavelength) => {
@@ -774,7 +870,110 @@
       fieldScoreOutput.textContent = String(fieldScore);
     }
 
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const remainder = String(seconds % 60).padStart(2, "0");
+      return `${minutes}:${remainder}`;
+    }
+
+    function refreshChallengeLocks() {
+      const opened = Math.min(identifiedLines.size, challengeLockTarget);
+      challengeLockCountOutput.textContent = `${opened}/${challengeLockTarget} opened`;
+      challengeLocks.forEach((lock, index) => {
+        const isOpen = index < opened;
+        lock.classList.toggle("is-open", isOpen);
+        lock.setAttribute("aria-label", `Lock ${index + 1}, ${isOpen ? "open" : "sealed"}`);
+        lock.querySelector(".challenge-lock-state").textContent = isOpen ? "OPEN" : "SEALED";
+      });
+    }
+
+    function renderCountdown() {
+      challengeCountdown.textContent = formatTime(remainingSeconds);
+      challengeCountdown.setAttribute("aria-label", `Time remaining ${formatTime(remainingSeconds)}`);
+      challengeCountdown.classList.toggle("is-urgent", remainingSeconds <= 15);
+    }
+
+    function finishChallenge(completed) {
+      if (challengeEnded) return;
+      challengeEnded = true;
+      if (countdownInterval !== null) {
+        window.clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      challengeContent.hidden = true;
+      levelResult.hidden = false;
+      levelResult.classList.toggle("is-failed", !completed);
+      levelResultKicker.textContent = completed ? "Level 1 complete" : "Time expired";
+      levelResultTitle.textContent = completed ? "Five locks opened" : "The plume has faded";
+      levelResultCopy.textContent = completed
+        ? `You opened all five locks with ${formatTime(remainingSeconds)} remaining.`
+        : `Time ran out with ${identifiedLines.size} of ${challengeLockTarget} locks open.`;
+      resultScore.textContent = String(fieldScore);
+      resultCombo.textContent = `${bestCombo}x`;
+      resultTime.textContent = formatTime(remainingSeconds);
+      levelResultReward.textContent = completed
+        ? `${unlockedElements.size} elemental locks opened · Level 1 cleared`
+        : `Best combo ${bestCombo}x · ${fieldScore} points. Retry to take another run at Level 1.`;
+      retryChallengeButton.textContent = completed ? "Play Level 1 again" : "Retry Level 1";
+      dialog.setAttribute("aria-labelledby", "level-result-title");
+      levelResultTitle.focus();
+    }
+
+    function updateCountdown() {
+      if (countdownInterval === null || challengeEnded) return;
+      remainingSeconds = Math.max(0, Math.ceil((countdownDeadline - Date.now()) / 1000));
+      renderCountdown();
+      if (remainingSeconds === 0) finishChallenge(false);
+    }
+
+    function startCountdown() {
+      if (challengeEnded || countdownInterval !== null) return;
+      timerStarted = true;
+      countdownDeadline = Date.now() + remainingSeconds * 1000;
+      challengeTimerHint.textContent = "Timer running. Open five locks before it reaches zero.";
+      renderCountdown();
+      countdownInterval = window.setInterval(updateCountdown, 250);
+    }
+
+    function resetChallenge() {
+      if (countdownInterval !== null) window.clearInterval(countdownInterval);
+      countdownInterval = null;
+      countdownDeadline = 0;
+      remainingSeconds = challengeDurationSeconds;
+      timerStarted = false;
+      challengeEnded = false;
+      comboStreak = 0;
+      bestCombo = 0;
+      fieldScore = 0;
+      selectedLineIndex = null;
+      identifiedLines.clear();
+      unlockedElements.clear();
+      lineButtons.forEach((button, index) => {
+        button.classList.remove("is-identified");
+        button.setAttribute("aria-label", `${absorptionLines[index].label}, ${wavelengthRange(absorptionLines[index])} absorption feature`);
+        button.setAttribute("aria-pressed", "false");
+        button.disabled = true;
+      });
+      elementButtons.forEach((button) => button.classList.remove("is-error", "is-correct", "is-unlocked"));
+      lineDetail.classList.remove("is-error", "is-success");
+      lineDetail.textContent = "Once aligned, select a dark absorption line to identify its element.";
+      spectrumGuidance.textContent = "Align the spectroscope to capture light and reveal the spectrum.";
+      spectrumProgress.textContent = `0 of ${absorptionLines.length} absorption features identified.`;
+      comboReward.textContent = "Match 3 unique lines in a row for +200 points; complete an element lock for +250.";
+      challengeTimerHint.textContent = `Open five unique absorption locks in ${challengeDurationSeconds} seconds. The timer starts with your first line selection.`;
+      renderCountdown();
+      refreshElementLocks();
+      refreshChallengeLocks();
+      challengeContent.hidden = false;
+      levelResult.hidden = true;
+      levelResult.classList.remove("is-failed");
+      dialog.setAttribute("aria-labelledby", "expedition-title");
+      setRotation(0);
+      stage.focus();
+    }
+
     function selectAbsorptionLine(index) {
+      if (challengeEnded) return;
       if (identifiedLines.has(index)) {
         selectedLineIndex = null;
         lineButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
@@ -782,6 +981,7 @@
         updateElementChoices();
         return;
       }
+      startCountdown();
       selectedLineIndex = index;
       lineButtons.forEach((button, lineIndex) => {
         button.setAttribute("aria-pressed", String(lineIndex === index));
@@ -794,7 +994,13 @@
     }
 
     function identifySelectedLine(element) {
-      if (selectedLineIndex === null) return;
+      if (selectedLineIndex === null || challengeEnded) return;
+      if (timerStarted && Date.now() >= countdownDeadline) {
+        remainingSeconds = 0;
+        renderCountdown();
+        finishChallenge(false);
+        return;
+      }
       const line = absorptionLines[selectedLineIndex];
       const chosenButton = elementButtons.find((button) => button.dataset.element === element);
       if (!chosenButton) return;
@@ -814,6 +1020,7 @@
 
       identifiedLines.add(selectedLineIndex);
       comboStreak += 1;
+      bestCombo = Math.max(bestCombo, comboStreak);
       fieldScore += 100;
       const rewards = ["+100 points"];
       if (comboStreak % 3 === 0) {
@@ -845,15 +1052,18 @@
       if (elementUnlocked) {
         comboReward.textContent = `${line.element} lock opened! +250 points. ${comboReward.textContent}`;
       }
-      if (identifiedLines.size === absorptionLines.length) {
-        lineDetail.textContent = `Survey complete! ${rewards.join(", ")}. Final field score: ${fieldScore}.`;
-        spectrumGuidance.textContent = "All eight features are logged. The sample contains Hydrogen, Sodium, Calcium, and Magnesium.";
+      refreshChallengeLocks();
+      const challengeComplete = identifiedLines.size >= challengeLockTarget;
+      if (challengeComplete) {
+        lineDetail.textContent = `Level 1 complete! ${rewards.join(", ")}. Final field score: ${fieldScore}.`;
+        spectrumGuidance.textContent = "Five locks are open. Level 1 is complete.";
       } else {
         lineDetail.textContent = `Correct lock: ${line.element} matches ${line.label} at ${wavelengthRange(line)}. ${rewards.join(", ")}. Select another feature.`;
       }
       spectrumProgress.textContent = `${identifiedLines.size} of ${absorptionLines.length} absorption features identified.`;
       selectedLineIndex = null;
       updateElementChoices();
+      if (challengeComplete) finishChallenge(true);
     }
 
     function setSpectrumAvailability(aligned) {
@@ -903,11 +1113,18 @@
 
     startButton.addEventListener("click", () => {
       dialog.showModal();
+      if (challengeEnded) {
+        levelResultTitle.focus();
+        return;
+      }
       setRotation(rotation);
+      if (timerStarted) startCountdown();
       stage.focus();
     });
 
     closeButton.addEventListener("click", () => dialog.close());
+    retryChallengeButton.addEventListener("click", resetChallenge);
+    exitChallengeButton.addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => startButton.focus());
     slider.addEventListener("input", () => setRotation(Number(slider.value)));
     document.querySelector("#rotate-left").addEventListener("click", () => setRotation(rotation - 1));
@@ -939,6 +1156,8 @@
     stage.addEventListener("pointerup", () => { dragStart = null; });
     stage.addEventListener("pointercancel", () => { dragStart = null; });
     refreshElementLocks();
+    refreshChallengeLocks();
+    renderCountdown();
     setRotation(rotation);
   </script>
 </body>
