@@ -27,3 +27,8 @@ scored twice.
 Level 1 is a five-lock challenge with a 90-second countdown that starts when
 you select your first absorption line. Open five unique locks before time runs
 out to see the completion screen; if time expires, retry the level.
+
+The challenge uses two switchable spectrum lanes: Lane A targets Calcium and
+Magnesium and requires two matches; Lane B targets Hydrogen and Sodium and
+requires three. Switch lanes to see their active absorption lines and element
+choices; complete both lane targets to clear Level 1.
