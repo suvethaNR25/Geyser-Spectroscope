@@ -20,19 +20,21 @@ Sodium, Calcium, or Magnesium. Composite features such as the sodium doublet
 and magnesium triplet are grouped as one identification.
 
 Each unique correct match is worth 100 points. Match three in a row for a
-200-point combo; a wrong answer breaks the streak. Matching every feature for
-an element opens its lock for a 250-point bonus. Identified lines cannot be
-scored twice.
+200-point combo and a 5-second timer extension; a wrong answer breaks the
+streak. Extensions trigger every three consecutive matches, up to 10 seconds
+across the six-lock challenge. Matching every feature for an element opens its
+lock for a 250-point bonus. Identified lines cannot be scored twice.
 
 Level 1 is a six-lock challenge with a 90-second countdown that starts when
 you select your first absorption line. Open all six locks before time runs out
 to see the completion screen; each second remaining adds 10 points to your
-score (up to 900). If time expires, retry the level.
+score (up to 1,000 with combo extensions). If time expires, retry the level.
 
-The geyser pressure meter follows the countdown. Steam animation intensifies as
-pressure builds, with rising-pressure, eruption-warning, and imminent-eruption
-states near the end of the timer. Pressure is a visual warning and does not
-change the challenge rules.
+The geyser pressure meter rises with the countdown, including time spent waiting
+for blocked routes. Steam animation intensifies as pressure builds, with
+rising-pressure, eruption-warning, and imminent-eruption states near the end of
+the timer. Combo extensions can slow pressure's rise but never reduce it.
+Pressure remains a visual warning and does not change the challenge rules.
 
 The challenge uses two switchable spectrum lanes: Lane A targets Calcium and
 Magnesium and has three escalating stages: identify any one feature, match at

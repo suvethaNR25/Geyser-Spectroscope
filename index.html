@@ -811,7 +811,7 @@
             <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 5, Lane A, sealed"><span class="challenge-lock-number">05</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 6, Lane B, sealed"><span class="challenge-lock-number">06</span><span class="challenge-lock-state">SEALED</span></li>
           </ol>
-          <p class="challenge-timer-hint" id="challenge-timer-hint">Select an open lane before each puzzle. After a correct match, that route closes for up to 5 seconds; the next lock rotates route availability. Earn 10 points for each second remaining when you finish.</p>
+          <p class="challenge-timer-hint" id="challenge-timer-hint">Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds 5 seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.</p>
         </div>
         <div class="spectrum-plot">
           <div class="spectrum-band" id="spectrum-band" role="group" aria-label="Visible spectrum from 380 to 700 nanometers">
@@ -918,6 +918,7 @@
     const challengeDurationSeconds = 90;
     const timeBonusPerSecond = 10;
     const laneRouteBlockDurationSeconds = 5;
+    const comboTimeRewardSeconds = 5;
     const spectroscopeLanes = [
       { id: "lane-a", name: "Lane A", elements: ["Calcium", "Magnesium"], requiredMatches: 3 },
       { id: "lane-b", name: "Lane B", elements: ["Hydrogen", "Sodium"], requiredMatches: 3 }
@@ -965,6 +966,8 @@
     let bestCombo = 0;
     let fieldScore = 0;
     let timeBonusPoints = 0;
+    let comboTimeAddedSeconds = 0;
+    let highestPressure = 0;
     let timerStarted = false;
     let challengeEnded = false;
     let level3Unlocked = false;
@@ -1288,9 +1291,11 @@
       const secondsLeft = timerStarted
         ? Math.max(0, (countdownDeadline - Date.now()) / 1000)
         : challengeDurationSeconds;
+      const timeBudget = challengeDurationSeconds + comboTimeAddedSeconds;
       const pressure = timerStarted
-        ? Math.min(100, Math.max(0, ((challengeDurationSeconds - secondsLeft) / challengeDurationSeconds) * 100))
+        ? Math.max(highestPressure, Math.min(100, Math.max(0, ((timeBudget - secondsLeft) / timeBudget) * 100)))
         : 0;
+      highestPressure = pressure;
       const pressurePercent = Math.round(pressure);
       const pressureLevel = pressure >= 100
         ? "erupted"
@@ -1350,8 +1355,8 @@
       resultCombo.textContent = `${bestCombo}x`;
       resultTime.textContent = formatTime(remainingSeconds);
       levelResultReward.textContent = completed
-        ? `+${timeBonusPoints} time bonus · ${unlockedElements.size} elemental locks opened · Level 1 cleared`
-        : `Best combo ${bestCombo}x · ${fieldScore} points. Retry to take another run at Level 1.`;
+        ? `+${timeBonusPoints} time bonus · +${comboTimeAddedSeconds}s combo time · ${unlockedElements.size} elemental locks opened · Level 1 cleared`
+        : `Best combo ${bestCombo}x · +${comboTimeAddedSeconds}s combo time · ${fieldScore} points. Retry to take another run at Level 1.`;
       retryChallengeButton.textContent = completed ? "Play Level 1 again" : "Retry Level 1";
       dialog.setAttribute("aria-labelledby", "level-result-title");
       levelResultTitle.focus();
@@ -1375,7 +1380,7 @@
       if (challengeEnded || countdownInterval !== null) return;
       timerStarted = true;
       countdownDeadline = Date.now() + remainingSeconds * 1000;
-      challengeTimerHint.textContent = `Timer running. Select an open lane for each puzzle; each correct match closes that route for up to ${laneRouteBlockDurationSeconds} seconds and rotates availability. Earn 10 points for each second left at completion.`;
+      challengeTimerHint.textContent = `Timer running. Select an open lane for each puzzle; routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds while pressure keeps rising. Earn 10 points for each second left at completion.`;
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
     }
@@ -1391,6 +1396,8 @@
       bestCombo = 0;
       fieldScore = 0;
       timeBonusPoints = 0;
+      comboTimeAddedSeconds = 0;
+      highestPressure = 0;
       selectedLineIndex = null;
       activeLaneId = spectroscopeLanes[0].id;
       laneSelected = false;
@@ -1411,7 +1418,7 @@
       spectrumGuidance.textContent = "Align the spectroscope to capture light and reveal the spectrum.";
       spectrumProgress.textContent = `0 of ${absorptionLines.length} absorption features identified.`;
       comboReward.textContent = "Match 3 unique lines in a row for +200 points; complete an element lock for +250.";
-      challengeTimerHint.textContent = `Select an open lane before each puzzle. After a correct match, that route closes for up to ${laneRouteBlockDurationSeconds} seconds; the next lock rotates route availability. Earn 10 points for each second remaining when you finish.`;
+      challengeTimerHint.textContent = `Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.`;
       renderCountdown();
       refreshElementLocks();
       refreshChallengeLocks();
@@ -1510,6 +1517,11 @@
       if (comboStreak % 3 === 0) {
         fieldScore += 200;
         rewards.push(`+200 combo bonus at ${comboStreak}x`);
+        comboTimeAddedSeconds += comboTimeRewardSeconds;
+        countdownDeadline += comboTimeRewardSeconds * 1000;
+        remainingSeconds = Math.ceil((countdownDeadline - Date.now()) / 1000);
+        renderCountdown();
+        rewards.push(`+${comboTimeRewardSeconds}s timer extension`);
       }
       const elementState = elementProgress.get(line.element);
       const matchedForElement = Array.from(identifiedLines).filter((index) => absorptionLines[index].element === line.element).length;
@@ -1530,7 +1542,7 @@
       chosenButton.classList.add("is-correct");
       const remainingCombo = 3 - (comboStreak % 3);
       comboReward.textContent = comboStreak % 3 === 0
-        ? `${comboStreak}x COMBO! +200 bonus points. Keep the streak alive.`
+        ? `${comboStreak}x COMBO! +200 points and +${comboTimeRewardSeconds}s. Keep the streak alive.`
         : `${comboStreak}x streak. ${remainingCombo} more correct match${remainingCombo === 1 ? "" : "es"} for +200 combo points.`;
       const elementUnlocked = unlockedElements.has(line.element) && matchedForElement === elementState.total;
       if (elementUnlocked) {
