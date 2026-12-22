@@ -291,6 +291,26 @@
     .light-guide.is-near { stroke: #fff3c9; stroke-width: 3; stroke-dasharray: none; opacity: 1; filter: drop-shadow(0 0 5px #ffe4a3); }
     .target-ring { fill: none; stroke: #f7e9c9; stroke-width: 2; }
     .target-ring.is-aligned { stroke: #fff4d1; stroke-width: 3; filter: drop-shadow(0 0 6px #fff0bd); }
+    #geyser-steam path {
+      transform-box: fill-box; transform-origin: center;
+      animation: steam-drift 3.4s ease-in-out infinite;
+    }
+    #geyser-steam path:nth-child(2) { animation-delay: -1.1s; }
+    #geyser-steam path:nth-child(3) { animation-delay: -2.2s; }
+    .aim-stage[data-pressure-level="rising"] #geyser-steam path { animation-duration: 2.2s; }
+    .aim-stage[data-pressure-level="warning"] #geyser-steam path { animation-duration: 1.5s; }
+    .aim-stage[data-pressure-level="critical"] #geyser-steam path,
+    .aim-stage[data-pressure-level="erupted"] #geyser-steam path { animation-duration: .9s; }
+    .eruption-indicator { opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+    .eruption-indicator path { fill: #f0bf68; stroke: #5b4531; stroke-width: 1.5; }
+    .eruption-indicator text { fill: #5b4531; font: 800 15px/1 Arial, sans-serif; text-anchor: middle; }
+    .aim-stage[data-pressure-level="warning"] .eruption-indicator,
+    .aim-stage[data-pressure-level="critical"] .eruption-indicator,
+    .aim-stage[data-pressure-level="erupted"] .eruption-indicator { opacity: 1; }
+    .aim-stage[data-pressure-level="critical"] .eruption-indicator,
+    .aim-stage[data-pressure-level="erupted"] .eruption-indicator { animation: warning-pulse .7s ease-in-out infinite alternate; }
+    .aim-stage[data-pressure-level="critical"] .eruption-indicator path,
+    .aim-stage[data-pressure-level="erupted"] .eruption-indicator path { fill: #e88962; }
     .expedition-controls {
       display: grid; grid-template-columns: auto minmax(100px, 1fr) auto; gap: 14px;
       align-items: center; padding: 18px 0 12px;
@@ -375,6 +395,22 @@
     .challenge-timer span { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .8px; }
     .challenge-countdown { min-width: 46px; color: var(--green-dark); font: 700 20px/1 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
     .challenge-countdown.is-urgent { color: #b24632; animation: timer-pulse 1s ease-in-out infinite alternate; }
+    .challenge-status { display: flex; align-items: center; gap: 16px; }
+    .challenge-pressure { width: 190px; }
+    .pressure-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .pressure-heading span { color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .8px; }
+    .pressure-heading output { color: var(--green-dark); font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .pressure-track { height: 7px; overflow: hidden; border: 1px solid #d5cbb7; border-radius: 8px; background: #e6dfd1; }
+    .pressure-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .25s linear, background .25s ease; }
+    .challenge-pressure[data-pressure-level="rising"] .pressure-fill { background: #c99a43; }
+    .challenge-pressure[data-pressure-level="warning"] .pressure-fill { background: #d17e43; }
+    .challenge-pressure[data-pressure-level="critical"] .pressure-fill,
+    .challenge-pressure[data-pressure-level="erupted"] .pressure-fill { background: #b24632; }
+    .eruption-warning { min-height: 12px; margin: 4px 0 0; color: var(--green-dark); font-size: 8px; line-height: 1.4; }
+    .challenge-pressure[data-pressure-level="rising"] .eruption-warning { color: #98722e; }
+    .challenge-pressure[data-pressure-level="warning"] .eruption-warning { color: #b66a36; font-weight: 700; }
+    .challenge-pressure[data-pressure-level="critical"] .eruption-warning,
+    .challenge-pressure[data-pressure-level="erupted"] .eruption-warning { color: #a63e2e; font-weight: 800; }
     .challenge-lock-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
     .challenge-lock {
       display: grid; justify-items: center; gap: 4px; min-height: 46px; padding: 7px 3px;
@@ -434,6 +470,11 @@
     .level-result.is-failed .level-result-kicker { color: #a64f37; }
     .level-result.is-failed .level-result-stat strong { color: #a64f37; }
     @keyframes timer-pulse { to { opacity: .58; } }
+    @keyframes steam-drift {
+      0%, 100% { opacity: .55; transform: translateY(3px) scale(.98); }
+      50% { opacity: .95; transform: translateY(-10px) scale(1.04); }
+    }
+    @keyframes warning-pulse { to { opacity: .45; transform: scale(1.12); } }
     .spectrum-lab.is-locked .spectrum-plot { opacity: .36; filter: grayscale(.55); }
     .spectrum-lab.is-locked .line-detail { color: var(--muted); }
 
@@ -470,6 +511,9 @@
       .survey-stat { padding: 9px 7px; }
       .survey-stat span { font-size: 8px; letter-spacing: .3px; }
       .survey-stat output { font-size: 18px; }
+      .challenge-heading { align-items: start; flex-wrap: wrap; }
+      .challenge-status { width: 100%; justify-content: space-between; }
+      .challenge-pressure { width: min(190px, 68%); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -647,10 +691,14 @@
         <path d="M0 302c107-39 174-13 259-4 110 12 146-24 246-13 109 11 158 45 255 20v115H0Z" fill="#596b56"/>
         <path d="M344 337c54-42 106-45 155-34 51 11 84 19 131 7 45-12 90-1 130 17v93H317Z" fill="url(#aim-water)"/>
         <path d="M410 364c47-12 75-10 110 0m-83 20c57-14 91-10 132 0m-37-52c38 5 59 8 94-3" fill="none" stroke="#c6b58d" stroke-width="2" stroke-linecap="round"/>
-        <g fill="none" stroke="#fffaf0" stroke-linecap="round">
+        <g id="geyser-steam" fill="none" stroke="#fffaf0" stroke-linecap="round" aria-hidden="true">
           <path d="M579 250c-16-18 8-24-1-42-7-14 13-21 7-38" stroke-width="6" opacity=".8"/>
           <path d="M608 244c-14-18 10-26 4-41-6-14 11-22 5-38" stroke-width="5" opacity=".85"/>
           <path d="M635 253c-14-17 9-25 2-38-6-13 10-20 5-34" stroke-width="5" opacity=".72"/>
+        </g>
+        <g class="eruption-indicator" transform="translate(672 150)" aria-hidden="true">
+          <path d="M0-15 14 12h-28Z"/>
+          <text x="0" y="8">!</text>
         </g>
         <circle class="target-ring" id="target-ring" cx="600" cy="158" r="15"/>
         <circle cx="600" cy="158" r="3" fill="#fff4d1"/>
@@ -696,9 +744,22 @@
               <span class="challenge-kicker">Level 1 · Six locks</span>
               <output class="challenge-count" id="challenge-lock-count">0/6 opened</output>
             </div>
-            <div class="challenge-timer">
-              <span>TIME</span>
-              <output class="challenge-countdown" id="challenge-countdown" role="timer" aria-label="Time remaining">1:30</output>
+            <div class="challenge-status">
+              <div class="challenge-pressure" id="geyser-pressure" data-pressure-level="stable">
+                <div class="pressure-heading">
+                  <span id="pressure-label">GEYSER PRESSURE</span>
+                  <output id="pressure-value">0%</output>
+                </div>
+                <div class="pressure-track" id="pressure-meter" role="meter" aria-labelledby="pressure-label"
+                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Stable, 0 percent">
+                  <span class="pressure-fill" id="pressure-fill"></span>
+                </div>
+                <p class="eruption-warning" id="eruption-warning" role="status" aria-live="polite">Stable · pressure is low.</p>
+              </div>
+              <div class="challenge-timer">
+                <span>TIME</span>
+                <output class="challenge-countdown" id="challenge-countdown" role="timer" aria-label="Time remaining">1:30</output>
+              </div>
             </div>
           </div>
           <div class="lane-switcher" role="group" aria-label="Spectroscope lanes">
@@ -801,6 +862,11 @@
     const laneChallengeStageOutput = document.querySelector("#lane-challenge-stage");
     const laneChallengeGuidance = document.querySelector("#lane-challenge-guidance");
     const laneChallengeStages = Array.from(document.querySelectorAll("[data-lane-stage]"));
+    const pressurePanel = document.querySelector("#geyser-pressure");
+    const pressureMeter = document.querySelector("#pressure-meter");
+    const pressureValue = document.querySelector("#pressure-value");
+    const pressureFill = document.querySelector("#pressure-fill");
+    const eruptionWarning = document.querySelector("#eruption-warning");
     const challengeCountdown = document.querySelector("#challenge-countdown");
     const challengeTimerHint = document.querySelector("#challenge-timer-hint");
     const retryChallengeButton = document.querySelector("#retry-challenge");
@@ -874,6 +940,7 @@
     let remainingSeconds = challengeDurationSeconds;
     let countdownDeadline = 0;
     let countdownInterval = null;
+    let lastPressureLevel = null;
 
     try {
       level3Unlocked = window.localStorage.getItem(level3UnlockStorageKey) === "true";
@@ -1129,6 +1196,44 @@
       challengeCountdown.textContent = formatTime(remainingSeconds);
       challengeCountdown.setAttribute("aria-label", `Time remaining ${formatTime(remainingSeconds)}`);
       challengeCountdown.classList.toggle("is-urgent", remainingSeconds <= 15);
+      renderPressure();
+    }
+
+    function renderPressure() {
+      const secondsLeft = timerStarted
+        ? Math.max(0, (countdownDeadline - Date.now()) / 1000)
+        : challengeDurationSeconds;
+      const pressure = timerStarted
+        ? Math.min(100, Math.max(0, ((challengeDurationSeconds - secondsLeft) / challengeDurationSeconds) * 100))
+        : 0;
+      const pressurePercent = Math.round(pressure);
+      const pressureLevel = pressure >= 100
+        ? "erupted"
+        : pressure >= 95
+          ? "critical"
+          : pressure >= 75
+            ? "warning"
+            : pressure >= 50
+              ? "rising"
+              : "stable";
+      const warningMessage = {
+        stable: "Stable · pressure is low.",
+        rising: "Pressure rising · keep monitoring the vent.",
+        warning: "Eruption warning · geyser pressure is high.",
+        critical: "Eruption imminent · finish the lock sequence.",
+        erupted: "Eruption detected · countdown expired."
+      }[pressureLevel];
+
+      pressureValue.textContent = `${pressurePercent}%`;
+      pressureFill.style.width = `${pressure}%`;
+      pressureMeter.setAttribute("aria-valuenow", String(pressurePercent));
+      pressureMeter.setAttribute("aria-valuetext", `${warningMessage} ${pressurePercent} percent.`);
+      pressurePanel.dataset.pressureLevel = pressureLevel;
+      stage.dataset.pressureLevel = pressureLevel;
+      if (pressureLevel !== lastPressureLevel) {
+        eruptionWarning.textContent = warningMessage;
+        lastPressureLevel = pressureLevel;
+      }
     }
 
     function finishChallenge(completed) {

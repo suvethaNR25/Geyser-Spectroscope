@@ -29,6 +29,11 @@ you select your first absorption line. Open all six locks before time runs out
 to see the completion screen; each second remaining adds 10 points to your
 score (up to 900). If time expires, retry the level.
 
+The geyser pressure meter follows the countdown. Steam animation intensifies as
+pressure builds, with rising-pressure, eruption-warning, and imminent-eruption
+states near the end of the timer. Pressure is a visual warning and does not
+change the challenge rules.
+
 The challenge uses two switchable spectrum lanes: Lane A targets Calcium and
 Magnesium and has three escalating stages: identify any one feature, match at
 least one Calcium feature and the Magnesium triplet, then identify all three
