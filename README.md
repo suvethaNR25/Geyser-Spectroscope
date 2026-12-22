@@ -26,7 +26,8 @@ scored twice.
 
 Level 1 is a six-lock challenge with a 90-second countdown that starts when
 you select your first absorption line. Open all six locks before time runs out
-to see the completion screen; if time expires, retry the level.
+to see the completion screen; each second remaining adds 10 points to your
+score (up to 900). If time expires, retry the level.
 
 The challenge uses two switchable spectrum lanes: Lane A targets Calcium and
 Magnesium and has three escalating stages: identify any one feature, match at
@@ -34,4 +35,5 @@ least one Calcium feature and the Magnesium triplet, then identify all three
 unique features. Lane B targets Hydrogen and Sodium. Match locks in alternating
 Lane A / Lane B order, starting with Lane A; switch lanes after each correct
 match. Only the expected lane can be matched, and its next-lock indicator guides
-the sequence. Complete all six alternating targets to clear Level 1.
+the sequence. Complete all six alternating targets to clear Level 1. The next
+lock is highlighted; faster completions earn a larger timer bonus.

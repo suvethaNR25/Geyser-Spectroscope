@@ -377,6 +377,7 @@
     .challenge-lock-number { font: 700 13px/1 var(--serif); }
     .challenge-lock-state { font-size: 7px; font-weight: 700; letter-spacing: .5px; }
     .challenge-lock.is-open { border-color: var(--green); color: #fffdf6; background: var(--green); }
+    .challenge-lock.is-next { border-color: var(--rust); color: var(--rust); background: #f7e9e1; box-shadow: inset 0 0 0 1px var(--rust); }
     .challenge-timer-hint { margin: 10px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .lane-switcher { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 8px; }
     .lane-control {
@@ -724,7 +725,7 @@
             <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 5, Lane A, sealed"><span class="challenge-lock-number">05</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 6, Lane B, sealed"><span class="challenge-lock-number">06</span><span class="challenge-lock-state">SEALED</span></li>
           </ol>
-          <p class="challenge-timer-hint" id="challenge-timer-hint">Open six locks by alternating between Lane A and Lane B, starting with Lane A. The timer starts with your first line selection.</p>
+          <p class="challenge-timer-hint" id="challenge-timer-hint">Open six locks by alternating between Lane A and Lane B, starting with Lane A. Earn 10 points for each second remaining when you finish.</p>
         </div>
         <div class="spectrum-plot">
           <div class="spectrum-band" id="spectrum-band" role="group" aria-label="Visible spectrum from 380 to 700 nanometers">
@@ -818,6 +819,7 @@
     const alignmentTolerance = 1.5;
     const lineSelectionToleranceNm = 6;
     const challengeDurationSeconds = 90;
+    const timeBonusPerSecond = 10;
     const spectroscopeLanes = [
       { id: "lane-a", name: "Lane A", elements: ["Calcium", "Magnesium"], requiredMatches: 3 },
       { id: "lane-b", name: "Lane B", elements: ["Hydrogen", "Sodium"], requiredMatches: 3 }
@@ -852,6 +854,7 @@
     let comboStreak = 0;
     let bestCombo = 0;
     let fieldScore = 0;
+    let timeBonusPoints = 0;
     let timerStarted = false;
     let challengeEnded = false;
     let remainingSeconds = challengeDurationSeconds;
@@ -1092,9 +1095,12 @@
       challengeLocks.forEach((lock, index) => {
         const lane = spectroscopeLanes.find((candidate) => candidate.id === lock.dataset.lane);
         const isOpen = index < opened;
+        const isNext = index === opened && opened < challengeLockTarget;
         lock.classList.toggle("is-open", isOpen);
-        lock.setAttribute("aria-label", `Lock ${index + 1}, ${lane.name}, ${isOpen ? "open" : "sealed"}`);
-        lock.querySelector(".challenge-lock-state").textContent = isOpen ? "OPEN" : "SEALED";
+        lock.classList.toggle("is-next", isNext);
+        const state = isOpen ? "open" : isNext ? "next" : "sealed";
+        lock.setAttribute("aria-label", `Lock ${index + 1}, ${lane.name}, ${state}`);
+        lock.querySelector(".challenge-lock-state").textContent = state.toUpperCase();
       });
     }
 
@@ -1123,7 +1129,7 @@
       resultCombo.textContent = `${bestCombo}x`;
       resultTime.textContent = formatTime(remainingSeconds);
       levelResultReward.textContent = completed
-        ? `${unlockedElements.size} elemental locks opened · Level 1 cleared`
+        ? `+${timeBonusPoints} time bonus · ${unlockedElements.size} elemental locks opened · Level 1 cleared`
         : `Best combo ${bestCombo}x · ${fieldScore} points. Retry to take another run at Level 1.`;
       retryChallengeButton.textContent = completed ? "Play Level 1 again" : "Retry Level 1";
       dialog.setAttribute("aria-labelledby", "level-result-title");
@@ -1141,7 +1147,7 @@
       if (challengeEnded || countdownInterval !== null) return;
       timerStarted = true;
       countdownDeadline = Date.now() + remainingSeconds * 1000;
-      challengeTimerHint.textContent = "Timer running. Alternate between Lane A and Lane B, starting with Lane A.";
+      challengeTimerHint.textContent = "Timer running. Alternate lanes for six locks; earn 10 points for each second left at completion.";
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
     }
@@ -1156,6 +1162,7 @@
       comboStreak = 0;
       bestCombo = 0;
       fieldScore = 0;
+      timeBonusPoints = 0;
       selectedLineIndex = null;
       activeLaneId = spectroscopeLanes[0].id;
       identifiedLines.clear();
@@ -1172,7 +1179,7 @@
       spectrumGuidance.textContent = "Align the spectroscope to capture light and reveal the spectrum.";
       spectrumProgress.textContent = `0 of ${absorptionLines.length} absorption features identified.`;
       comboReward.textContent = "Match 3 unique lines in a row for +200 points; complete an element lock for +250.";
-      challengeTimerHint.textContent = `Open six locks by alternating between Lane A and Lane B, starting with Lane A. The timer starts with your first line selection.`;
+      challengeTimerHint.textContent = `Open six locks by alternating between Lane A and Lane B, starting with Lane A. Earn 10 points for each second remaining when you finish.`;
       renderCountdown();
       refreshElementLocks();
       refreshChallengeLocks();
@@ -1215,11 +1222,16 @@
 
     function identifySelectedLine(element) {
       if (selectedLineIndex === null || challengeEnded) return;
-      if (timerStarted && Date.now() >= countdownDeadline) {
-        remainingSeconds = 0;
+      if (timerStarted) {
+        const millisecondsRemaining = countdownDeadline - Date.now();
+        if (millisecondsRemaining <= 0) {
+          remainingSeconds = 0;
+          renderCountdown();
+          finishChallenge(false);
+          return;
+        }
+        remainingSeconds = Math.ceil(millisecondsRemaining / 1000);
         renderCountdown();
-        finishChallenge(false);
-        return;
       }
       const line = absorptionLines[selectedLineIndex];
       const expectedLane = nextChallengeLane();
@@ -1278,7 +1290,9 @@
       refreshChallengeLocks();
       const challengeWon = isChallengeComplete();
       if (challengeWon) {
-        lineDetail.textContent = `Level 1 complete! ${rewards.join(", ")}. Final field score: ${fieldScore}.`;
+        timeBonusPoints = remainingSeconds * timeBonusPerSecond;
+        fieldScore += timeBonusPoints;
+        lineDetail.textContent = `Level 1 complete! ${rewards.join(", ")}. +${timeBonusPoints} time bonus. Final field score: ${fieldScore}.`;
         spectrumGuidance.textContent = "All six locks are open. Level 1 is complete.";
       } else if (activeLane().id === "lane-a" && laneMatchCount(activeLane()) >= activeLane().requiredMatches) {
         lineDetail.textContent = `Lane A's three challenge stages are complete. Switch to Lane B to continue Level 1. ${rewards.join(", ")}.`;
