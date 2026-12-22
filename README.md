@@ -13,3 +13,8 @@ the spectroscope at the spring:
 
 The alignment indicator turns green when the objective is within 1.5 degrees of
 the source's optical axis.
+
+Once aligned, the visible spectrum appears with absorption features at their
+approximate wavelengths. Select a dark feature and match it to Hydrogen,
+Sodium, Calcium, or Magnesium. Composite features such as the sodium doublet
+and magnesium triplet are grouped as one identification.
