@@ -22,7 +22,7 @@ and magnesium triplet are grouped as one identification.
 Each unique correct match is worth 100 points. Match three in a row for a
 200-point combo and a 5-second timer extension; a wrong answer breaks the
 streak. Extensions trigger every three consecutive matches, up to 10 seconds
-across the six-lock challenge. Matching every feature for an element opens its
+per run. Matching every feature for an element opens its
 lock for a 250-point bonus. Identified lines cannot be scored twice.
 
 Level 1 is a six-lock challenge with a 90-second countdown that starts when
@@ -36,7 +36,7 @@ rising-pressure, eruption-warning, and imminent-eruption states near the end of
 the timer. Combo extensions can slow pressure's rise but never reduce it.
 Pressure remains a visual warning and does not change the challenge rules.
 
-The challenge uses two switchable spectrum lanes: Lane A targets Calcium and
+Level 1 uses two switchable spectrum lanes: Lane A targets Calcium and
 Magnesium and has three escalating stages: identify any one feature, match at
 least one Calcium feature and the Magnesium triplet, then identify all three
 unique features. Lane B targets Hydrogen and Sodium. The six puzzle targets
@@ -49,5 +49,10 @@ controls show which routes are open or closed. Out-of-order
 correct identifications do not score or open a lock. The next puzzle and lock
 are highlighted; faster completions earn a larger timer bonus.
 
-Clearing Level 1 unlocks a Level 3 badge on the field guide. The unlock is saved
-in this browser; Level 3 gameplay is not included yet.
+Clearing Level 1 unlocks the playable Level 3 challenge. Level 3 has three
+routes, a 90-second countdown, and eight exact-line puzzles. Lane A carries the
+two Calcium lines, Lane B carries all four Hydrogen lines, and Lane C carries
+the Magnesium triplet and Sodium doublet. The sequence crosses lanes A, B, C,
+B, A, B, C, B.
+Complete all eight locks to unlock the saved Level 4 badge. Level 4 gameplay is
+not included yet; unlocks are saved in this browser.
