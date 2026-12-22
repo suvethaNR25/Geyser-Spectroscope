@@ -106,6 +106,13 @@
     }
 
     .hero-copy { position: relative; z-index: 1; padding-bottom: 4px; }
+    .level-unlock-badge {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 7px 10px;
+      border: 1px solid #aeb99e; border-radius: 3px; color: var(--green-dark); background: #e8eee1;
+      font-size: 10px; font-weight: 700;
+    }
+    .level-unlock-badge[hidden], .level3-unlock-banner[hidden] { display: none !important; }
+    .level-unlock-badge span { color: var(--green); font-size: 8px; font-weight: 800; letter-spacing: .8px; }
 
     .eyebrow {
       margin: 0 0 22px;
@@ -422,6 +429,7 @@
     .level-result-stat span { display: block; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
     .level-result-stat strong { display: block; margin-top: 7px; color: var(--green-dark); font: 400 24px/1 var(--serif); }
     .level-result-reward { min-height: 20px; margin: 0 0 22px; color: var(--green); font-size: 12px; font-weight: 700; }
+    .level3-unlock-banner { margin: 0 0 22px; padding: 12px; border: 1px solid #aeb99e; border-radius: 4px; color: var(--green-dark); background: #e8eee1; font-size: 12px; font-weight: 700; }
     .level-result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
     .level-result.is-failed .level-result-kicker { color: #a64f37; }
     .level-result.is-failed .level-result-stat strong { color: #a64f37; }
@@ -495,6 +503,7 @@
           <p class="eyebrow">The field is calling</p>
           <h1 id="page-title">Read the<br><span>breath</span> of the Earth.</h1>
           <p class="intro">A hidden geothermal basin is alive with clues. Set up your spectroscope, read the colors in the steam, and discover what the springs are made of.</p>
+          <p class="level-unlock-badge" id="level3-unlock-badge" hidden><span>UNLOCKED</span> Level 3</p>
           <button class="start-button" id="start-button" type="button">
             <span>Start expedition</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -603,6 +612,7 @@
           <div class="level-result-stat"><span>Time left</span><strong id="result-time">1:30</strong></div>
         </div>
         <p class="level-result-reward" id="level-result-reward"></p>
+        <p class="level3-unlock-banner" id="level3-unlock-banner" hidden role="status">Level 3 unlocked! Your progress has been saved for the next expedition.</p>
         <div class="level-result-actions">
           <button class="start-button" id="retry-challenge" type="button">Play Level 1 again</button>
           <button class="reset-button" id="exit-challenge" type="button">Return to field guide</button>
@@ -776,6 +786,8 @@
     const levelResultTitle = document.querySelector("#level-result-title");
     const levelResultCopy = document.querySelector("#level-result-copy");
     const levelResultReward = document.querySelector("#level-result-reward");
+    const level3UnlockBadge = document.querySelector("#level3-unlock-badge");
+    const level3UnlockBanner = document.querySelector("#level3-unlock-banner");
     const resultScore = document.querySelector("#result-score");
     const resultCombo = document.querySelector("#result-combo");
     const resultTime = document.querySelector("#result-time");
@@ -812,6 +824,7 @@
     const comboStreakOutput = document.querySelector("#combo-streak");
     const fieldScoreOutput = document.querySelector("#field-score");
     const comboReward = document.querySelector("#combo-reward");
+    const level3UnlockStorageKey = "geyser-spectroscope-level-3-unlocked";
     const elementButtons = Array.from(document.querySelectorAll(".element-choice"));
     const source = { x: 600, y: 158 };
     const pivot = { x: 250, y: 315 };
@@ -857,9 +870,17 @@
     let timeBonusPoints = 0;
     let timerStarted = false;
     let challengeEnded = false;
+    let level3Unlocked = false;
     let remainingSeconds = challengeDurationSeconds;
     let countdownDeadline = 0;
     let countdownInterval = null;
+
+    try {
+      level3Unlocked = window.localStorage.getItem(level3UnlockStorageKey) === "true";
+    } catch (error) {
+      console.error("Unable to load saved Level 3 unlock status.", error);
+    }
+    level3UnlockBadge.hidden = !level3Unlocked;
 
     absorptionLines.forEach((line, index) => {
       line.marks.forEach((wavelength) => {
@@ -1113,6 +1134,16 @@
     function finishChallenge(completed) {
       if (challengeEnded) return;
       challengeEnded = true;
+      level3UnlockBanner.hidden = !completed;
+      if (completed) {
+        level3Unlocked = true;
+        level3UnlockBadge.hidden = false;
+        try {
+          window.localStorage.setItem(level3UnlockStorageKey, "true");
+        } catch (error) {
+          console.error("Unable to save Level 3 unlock status.", error);
+        }
+      }
       if (countdownInterval !== null) {
         window.clearInterval(countdownInterval);
         countdownInterval = null;
@@ -1185,6 +1216,7 @@
       refreshChallengeLocks();
       challengeContent.hidden = false;
       levelResult.hidden = true;
+      level3UnlockBanner.hidden = true;
       levelResult.classList.remove("is-failed");
       dialog.setAttribute("aria-labelledby", "expedition-title");
       setRotation(0);

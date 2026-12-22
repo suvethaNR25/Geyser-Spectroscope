@@ -37,3 +37,6 @@ Lane A / Lane B order, starting with Lane A; switch lanes after each correct
 match. Only the expected lane can be matched, and its next-lock indicator guides
 the sequence. Complete all six alternating targets to clear Level 1. The next
 lock is highlighted; faster completions earn a larger timer bonus.
+
+Clearing Level 1 unlocks a Level 3 badge on the field guide. The unlock is saved
+in this browser; Level 3 gameplay is not included yet.
