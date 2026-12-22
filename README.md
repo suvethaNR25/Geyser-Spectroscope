@@ -24,11 +24,13 @@ Each unique correct match is worth 100 points. Match three in a row for a
 an element opens its lock for a 250-point bonus. Identified lines cannot be
 scored twice.
 
-Level 1 is a five-lock challenge with a 90-second countdown that starts when
-you select your first absorption line. Open five unique locks before time runs
-out to see the completion screen; if time expires, retry the level.
+Level 1 is a six-lock challenge with a 90-second countdown that starts when
+you select your first absorption line. Open all six locks before time runs out
+to see the completion screen; if time expires, retry the level.
 
 The challenge uses two switchable spectrum lanes: Lane A targets Calcium and
-Magnesium and requires two matches; Lane B targets Hydrogen and Sodium and
-requires three. Switch lanes to see their active absorption lines and element
-choices; complete both lane targets to clear Level 1.
+Magnesium and has three escalating stages: identify any one feature, match at
+least one Calcium feature and the Magnesium triplet, then identify all three
+unique features. Lane B targets Hydrogen and Sodium and requires three
+matches. Switch lanes to see their active absorption lines and element choices;
+complete both lane targets to clear Level 1.

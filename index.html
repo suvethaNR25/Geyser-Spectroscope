@@ -368,7 +368,7 @@
     .challenge-timer span { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .8px; }
     .challenge-countdown { min-width: 46px; color: var(--green-dark); font: 700 20px/1 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
     .challenge-countdown.is-urgent { color: #b24632; animation: timer-pulse 1s ease-in-out infinite alternate; }
-    .challenge-lock-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .challenge-lock-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
     .challenge-lock {
       display: grid; justify-items: center; gap: 4px; min-height: 46px; padding: 7px 3px;
       border: 1px solid #d5cbb7; border-radius: 3px; color: #77786b; background: #ebe6da;
@@ -392,6 +392,18 @@
     .lane-control small { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.4; }
     .lane-target { margin: 0 0 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .lane-target strong { color: var(--green-dark); }
+    .lane-challenge { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--rust); background: #fffdf7; }
+    .lane-challenge-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .lane-challenge-heading span { color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+    .lane-challenge-heading strong { color: var(--green-dark); font-size: 10px; text-align: right; }
+    .lane-challenge-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+    .lane-challenge-stage { padding: 6px; border: 1px solid #e1d9ca; border-radius: 3px; color: var(--muted); background: #f5f0e5; }
+    .lane-challenge-stage[aria-current="step"] { border-color: var(--rust); color: var(--ink); background: #f7e9e1; }
+    .lane-challenge-stage.is-complete { border-color: var(--green); color: var(--green-dark); background: #e8eee1; }
+    .lane-challenge-stage span, .lane-challenge-stage strong { display: block; }
+    .lane-challenge-stage span { font-size: 7px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+    .lane-challenge-stage strong { margin-top: 3px; font-size: 9px; }
+    .lane-challenge-guidance { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
     .spectrum-notch.is-out-of-lane { opacity: .16; }
     .absorption-line.is-out-of-lane { opacity: .2; }
     .element-choice[hidden] { display: none !important; }
@@ -578,8 +590,8 @@
     <div class="expedition-content">
       <section class="level-result" id="level-result" hidden aria-labelledby="level-result-title">
         <p class="level-result-kicker" id="level-result-kicker">Level 1 complete</p>
-        <h2 id="level-result-title" tabindex="-1">Five locks opened</h2>
-        <p class="level-result-copy" id="level-result-copy">You matched five absorption features before the countdown ended.</p>
+        <h2 id="level-result-title" tabindex="-1">Six locks opened</h2>
+        <p class="level-result-copy" id="level-result-copy">You matched six absorption features before the countdown ended.</p>
         <div class="level-result-stats">
           <div class="level-result-stat"><span>Field score</span><strong id="result-score">0</strong></div>
           <div class="level-result-stat"><span>Best combo</span><strong id="result-combo">0x</strong></div>
@@ -663,11 +675,11 @@
       <section class="spectrum-lab is-locked" id="spectrum-lab" aria-labelledby="spectrum-title">
         <h3 id="spectrum-title">Read the absorption spectrum</h3>
         <p class="spectrum-intro" id="spectrum-guidance">Align the spectroscope to capture light and reveal the spectrum.</p>
-        <div class="challenge-hud" aria-label="Level 1 five-lock challenge">
+        <div class="challenge-hud" aria-label="Level 1 six-lock challenge">
           <div class="challenge-heading">
             <div>
-              <span class="challenge-kicker">Level 1 · Five locks</span>
-              <output class="challenge-count" id="challenge-lock-count">0/5 opened</output>
+              <span class="challenge-kicker">Level 1 · Six locks</span>
+              <output class="challenge-count" id="challenge-lock-count">0/6 opened</output>
             </div>
             <div class="challenge-timer">
               <span>TIME</span>
@@ -678,7 +690,7 @@
             <button class="lane-control is-active" type="button" data-lane-button="lane-a" aria-pressed="true">
               <span>Lane A</span>
               <strong>Calcium + Magnesium</strong>
-              <small><output data-lane-progress>0/3 features</output> · Open 2 locks</small>
+              <small><output data-lane-progress>0/3 features</output> · Open 3 locks</small>
             </button>
             <button class="lane-control" type="button" data-lane-button="lane-b" aria-pressed="false">
               <span>Lane B</span>
@@ -686,15 +698,28 @@
               <small><output data-lane-progress>0/5 features</output> · Open 3 locks</small>
             </button>
           </div>
-          <p class="lane-target" id="lane-target"><strong id="lane-target-name">Lane A targets:</strong> <span id="lane-target-elements">Calcium and Magnesium</span>. Match <span id="lane-target-requirement">2</span> unique lines here to open its locks.</p>
-          <ol class="challenge-lock-track" aria-label="Five challenge locks">
+          <p class="lane-target" id="lane-target"><strong id="lane-target-name">Lane A targets:</strong> <span id="lane-target-elements">Calcium and Magnesium</span>. Match <span id="lane-target-requirement">3</span> unique lines here to open its locks.</p>
+          <section class="lane-challenge" aria-labelledby="lane-challenge-heading">
+            <div class="lane-challenge-heading">
+              <span id="lane-challenge-heading">Lane A challenge</span>
+              <strong id="lane-challenge-stage">Stage 1 of 3 · Warm-up</strong>
+            </div>
+            <ol class="lane-challenge-stages" aria-label="Lane A challenge stages">
+              <li class="lane-challenge-stage" data-lane-stage="0"><span>Stage 1</span><strong>First feature</strong></li>
+              <li class="lane-challenge-stage" data-lane-stage="1"><span>Stage 2</span><strong>Both elements</strong></li>
+              <li class="lane-challenge-stage" data-lane-stage="2"><span>Stage 3</span><strong>Full sweep</strong></li>
+            </ol>
+            <p class="lane-challenge-guidance" id="lane-challenge-guidance" aria-live="polite">Identify any one Calcium or Magnesium feature to begin.</p>
+          </section>
+          <ol class="challenge-lock-track" aria-label="Six challenge locks">
             <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 1, Lane A, sealed"><span class="challenge-lock-number">01</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 2, Lane A, sealed"><span class="challenge-lock-number">02</span><span class="challenge-lock-state">SEALED</span></li>
-            <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 3, Lane B, sealed"><span class="challenge-lock-number">03</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 3, Lane A, sealed"><span class="challenge-lock-number">03</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 4, Lane B, sealed"><span class="challenge-lock-number">04</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 5, Lane B, sealed"><span class="challenge-lock-number">05</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 6, Lane B, sealed"><span class="challenge-lock-number">06</span><span class="challenge-lock-state">SEALED</span></li>
           </ol>
-          <p class="challenge-timer-hint" id="challenge-timer-hint">Open 2 Lane A and 3 Lane B locks in 90 seconds. The timer starts with your first line selection.</p>
+          <p class="challenge-timer-hint" id="challenge-timer-hint">Complete Lane A's three stages and open 3 Lane B locks in 90 seconds. The timer starts with your first line selection.</p>
         </div>
         <div class="spectrum-plot">
           <div class="spectrum-band" id="spectrum-band" role="group" aria-label="Visible spectrum from 380 to 700 nanometers">
@@ -754,6 +779,9 @@
     const laneTargetName = document.querySelector("#lane-target-name");
     const laneTargetElements = document.querySelector("#lane-target-elements");
     const laneTargetRequirement = document.querySelector("#lane-target-requirement");
+    const laneChallengeStageOutput = document.querySelector("#lane-challenge-stage");
+    const laneChallengeGuidance = document.querySelector("#lane-challenge-guidance");
+    const laneChallengeStages = Array.from(document.querySelectorAll("[data-lane-stage]"));
     const challengeCountdown = document.querySelector("#challenge-countdown");
     const challengeTimerHint = document.querySelector("#challenge-timer-hint");
     const retryChallengeButton = document.querySelector("#retry-challenge");
@@ -785,7 +813,7 @@
     const lineSelectionToleranceNm = 6;
     const challengeDurationSeconds = 90;
     const spectroscopeLanes = [
-      { id: "lane-a", name: "Lane A", elements: ["Calcium", "Magnesium"], requiredMatches: 2 },
+      { id: "lane-a", name: "Lane A", elements: ["Calcium", "Magnesium"], requiredMatches: 3 },
       { id: "lane-b", name: "Lane B", elements: ["Hydrogen", "Sodium"], requiredMatches: 3 }
     ];
     const challengeLockTarget = spectroscopeLanes.reduce((total, lane) => total + lane.requiredMatches, 0);
@@ -892,6 +920,47 @@
       return Array.from(identifiedLines).filter((index) => lane.elements.includes(absorptionLines[index].element)).length;
     }
 
+    function refreshLaneChallenge() {
+      const laneA = spectroscopeLanes[0];
+      const calciumMatches = Array.from(identifiedLines).filter((index) => absorptionLines[index].element === "Calcium").length;
+      const magnesiumMatches = Array.from(identifiedLines).filter((index) => absorptionLines[index].element === "Magnesium").length;
+      const matched = laneMatchCount(laneA);
+      const stageComplete = [
+        matched >= 1,
+        calciumMatches >= 1 && magnesiumMatches >= 1,
+        matched >= laneA.requiredMatches
+      ];
+      const stageNames = ["Warm-up", "Element mix", "Full sweep"];
+      const stageGuidance = [
+        "Identify any one Calcium or Magnesium feature to begin.",
+        calciumMatches > 0
+          ? "Stage 2: identify the Magnesium triplet to pair with your Calcium line."
+          : "Stage 2: identify a Calcium line; the Magnesium triplet is already matched.",
+        "Final stage: identify the one remaining Lane A feature."
+      ];
+      const currentStage = stageComplete.findIndex((complete) => !complete);
+      laneChallengeStageOutput.textContent = currentStage === -1
+        ? "All 3 stages complete"
+        : `Stage ${currentStage + 1} of 3 · ${stageNames[currentStage]}`;
+      laneChallengeGuidance.textContent = currentStage === -1
+        ? "All three Lane A challenges are complete. Switch to Lane B to open the remaining locks."
+        : stageGuidance[currentStage];
+      laneChallengeStages.forEach((stage, index) => {
+        const complete = stageComplete[index];
+        const current = index === currentStage;
+        stage.classList.toggle("is-complete", complete);
+        if (current) {
+          stage.setAttribute("aria-current", "step");
+        } else {
+          stage.removeAttribute("aria-current");
+        }
+        stage.setAttribute(
+          "aria-label",
+          `Stage ${index + 1}, ${stageNames[index]}, ${complete ? "complete" : current ? "current" : "upcoming"}`
+        );
+      });
+    }
+
     function openChallengeLockCount() {
       return spectroscopeLanes.reduce((opened, lane) => opened + Math.min(laneMatchCount(lane), lane.requiredMatches), 0);
     }
@@ -938,6 +1007,7 @@
         notch.classList.toggle("is-out-of-lane", !lane.elements.includes(notch.dataset.element));
       });
       updateElementChoices();
+      refreshLaneChallenge();
     }
 
     function switchLane(laneId) {
@@ -1017,9 +1087,9 @@
       levelResult.hidden = false;
       levelResult.classList.toggle("is-failed", !completed);
       levelResultKicker.textContent = completed ? "Level 1 complete" : "Time expired";
-      levelResultTitle.textContent = completed ? "Five locks opened" : "The plume has faded";
+      levelResultTitle.textContent = completed ? "Six locks opened" : "The plume has faded";
       levelResultCopy.textContent = completed
-        ? `You opened all five locks across both lanes with ${formatTime(remainingSeconds)} remaining.`
+        ? `You opened all six locks across both lanes with ${formatTime(remainingSeconds)} remaining.`
         : `Time ran out with ${openChallengeLockCount()} of ${challengeLockTarget} locks open.`;
       resultScore.textContent = String(fieldScore);
       resultCombo.textContent = `${bestCombo}x`;
@@ -1043,7 +1113,7 @@
       if (challengeEnded || countdownInterval !== null) return;
       timerStarted = true;
       countdownDeadline = Date.now() + remainingSeconds * 1000;
-      challengeTimerHint.textContent = "Timer running. Meet both lane targets before it reaches zero.";
+      challengeTimerHint.textContent = "Timer running. Complete Lane A's three stages and meet the Lane B target before it reaches zero.";
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
     }
@@ -1074,7 +1144,7 @@
       spectrumGuidance.textContent = "Align the spectroscope to capture light and reveal the spectrum.";
       spectrumProgress.textContent = `0 of ${absorptionLines.length} absorption features identified.`;
       comboReward.textContent = "Match 3 unique lines in a row for +200 points; complete an element lock for +250.";
-      challengeTimerHint.textContent = `Open 2 Lane A and 3 Lane B locks in ${challengeDurationSeconds} seconds. The timer starts with your first line selection.`;
+      challengeTimerHint.textContent = `Complete Lane A's three stages and open 3 Lane B locks in ${challengeDurationSeconds} seconds. The timer starts with your first line selection.`;
       renderCountdown();
       refreshElementLocks();
       refreshChallengeLocks();
@@ -1172,7 +1242,10 @@
       const challengeWon = isChallengeComplete();
       if (challengeWon) {
         lineDetail.textContent = `Level 1 complete! ${rewards.join(", ")}. Final field score: ${fieldScore}.`;
-        spectrumGuidance.textContent = "Five locks are open. Level 1 is complete.";
+        spectrumGuidance.textContent = "All six locks are open. Level 1 is complete.";
+      } else if (activeLane().id === "lane-a" && laneMatchCount(activeLane()) >= activeLane().requiredMatches) {
+        lineDetail.textContent = `Lane A's three challenge stages are complete. Switch to Lane B to continue Level 1. ${rewards.join(", ")}.`;
+        spectrumGuidance.textContent = "Lane A is complete. Switch to Lane B and match three Hydrogen or Sodium features to open the remaining locks.";
       } else {
         lineDetail.textContent = `Correct lock: ${line.element} matches ${line.label} at ${wavelengthRange(line)}. ${rewards.join(", ")}. Select another feature.`;
       }
