@@ -386,12 +386,16 @@
     .lane-control:hover { border-color: var(--green); }
     .lane-control:focus-visible { outline: 3px solid #c17a5f; outline-offset: 2px; }
     .lane-control.is-active { border-color: var(--green); background: #e8eee1; box-shadow: inset 0 0 0 1px var(--green); }
+    .lane-control.is-next-target { border-color: var(--rust); }
     .lane-control span, .lane-control strong, .lane-control small { display: block; }
     .lane-control span { color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
     .lane-control strong { margin-top: 4px; color: var(--green-dark); font: 400 16px/1.2 var(--serif); }
     .lane-control small { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+    .lane-next-indicator { display: inline-block !important; margin-left: 5px; color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: .5px; }
+    .lane-next-indicator[hidden] { display: none !important; }
     .lane-target { margin: 0 0 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .lane-target strong { color: var(--green-dark); }
+    .lane-turn-guidance { margin: 0 0 10px; padding: 8px 10px; border-radius: 3px; color: var(--green-dark); background: #e8eee1; font-size: 10px; font-weight: 700; line-height: 1.5; }
     .lane-challenge { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--rust); background: #fffdf7; }
     .lane-challenge-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .lane-challenge-heading span { color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
@@ -690,15 +694,16 @@
             <button class="lane-control is-active" type="button" data-lane-button="lane-a" aria-pressed="true">
               <span>Lane A</span>
               <strong>Calcium + Magnesium</strong>
-              <small><output data-lane-progress>0/3 features</output> · Open 3 locks</small>
+              <small><output data-lane-progress>0/3 features</output> · Open 3 locks <span class="lane-next-indicator" data-lane-next hidden>Next</span></small>
             </button>
             <button class="lane-control" type="button" data-lane-button="lane-b" aria-pressed="false">
               <span>Lane B</span>
               <strong>Hydrogen + Sodium</strong>
-              <small><output data-lane-progress>0/5 features</output> · Open 3 locks</small>
+              <small><output data-lane-progress>0/5 features</output> · Open 3 locks <span class="lane-next-indicator" data-lane-next hidden>Next</span></small>
             </button>
           </div>
           <p class="lane-target" id="lane-target"><strong id="lane-target-name">Lane A targets:</strong> <span id="lane-target-elements">Calcium and Magnesium</span>. Match <span id="lane-target-requirement">3</span> unique lines here to open its locks.</p>
+          <p class="lane-turn-guidance" id="lane-turn-guidance" role="status" aria-live="polite">Lane A is next. Match one Calcium or Magnesium feature, then switch to Lane B.</p>
           <section class="lane-challenge" aria-labelledby="lane-challenge-heading">
             <div class="lane-challenge-heading">
               <span id="lane-challenge-heading">Lane A challenge</span>
@@ -713,13 +718,13 @@
           </section>
           <ol class="challenge-lock-track" aria-label="Six challenge locks">
             <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 1, Lane A, sealed"><span class="challenge-lock-number">01</span><span class="challenge-lock-state">SEALED</span></li>
-            <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 2, Lane A, sealed"><span class="challenge-lock-number">02</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 2, Lane B, sealed"><span class="challenge-lock-number">02</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 3, Lane A, sealed"><span class="challenge-lock-number">03</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 4, Lane B, sealed"><span class="challenge-lock-number">04</span><span class="challenge-lock-state">SEALED</span></li>
-            <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 5, Lane B, sealed"><span class="challenge-lock-number">05</span><span class="challenge-lock-state">SEALED</span></li>
+            <li class="challenge-lock" data-challenge-lock data-lane="lane-a" aria-label="Lock 5, Lane A, sealed"><span class="challenge-lock-number">05</span><span class="challenge-lock-state">SEALED</span></li>
             <li class="challenge-lock" data-challenge-lock data-lane="lane-b" aria-label="Lock 6, Lane B, sealed"><span class="challenge-lock-number">06</span><span class="challenge-lock-state">SEALED</span></li>
           </ol>
-          <p class="challenge-timer-hint" id="challenge-timer-hint">Complete Lane A's three stages and open 3 Lane B locks in 90 seconds. The timer starts with your first line selection.</p>
+          <p class="challenge-timer-hint" id="challenge-timer-hint">Open six locks by alternating between Lane A and Lane B, starting with Lane A. The timer starts with your first line selection.</p>
         </div>
         <div class="spectrum-plot">
           <div class="spectrum-band" id="spectrum-band" role="group" aria-label="Visible spectrum from 380 to 700 nanometers">
@@ -779,6 +784,7 @@
     const laneTargetName = document.querySelector("#lane-target-name");
     const laneTargetElements = document.querySelector("#lane-target-elements");
     const laneTargetRequirement = document.querySelector("#lane-target-requirement");
+    const laneTurnGuidance = document.querySelector("#lane-turn-guidance");
     const laneChallengeStageOutput = document.querySelector("#lane-challenge-stage");
     const laneChallengeGuidance = document.querySelector("#lane-challenge-guidance");
     const laneChallengeStages = Array.from(document.querySelectorAll("[data-lane-stage]"));
@@ -874,6 +880,11 @@
     });
     spectrumBand.addEventListener("click", (event) => {
       if (event.detail === 0 || !spectrumAligned) return;
+      const nextLane = nextChallengeLane();
+      if (nextLane !== null && activeLaneId !== nextLane.id) {
+        lineDetail.textContent = `${nextLane.name} has the next lock. Switch lanes before selecting another line.`;
+        return;
+      }
       const bounds = spectrumBand.getBoundingClientRect();
       const wavelength = 380 + ((event.clientX - bounds.left) / bounds.width) * 320;
       const availableLines = absorptionLines
@@ -918,6 +929,11 @@
 
     function laneMatchCount(lane) {
       return Array.from(identifiedLines).filter((index) => lane.elements.includes(absorptionLines[index].element)).length;
+    }
+
+    function nextChallengeLane() {
+      if (identifiedLines.size >= challengeLockTarget) return null;
+      return spectroscopeLanes[identifiedLines.size % spectroscopeLanes.length];
     }
 
     function refreshLaneChallenge() {
@@ -971,37 +987,49 @@
 
     function updateElementChoices() {
       const lane = activeLane();
+      const nextLane = nextChallengeLane();
+      const isNextLane = nextLane !== null && nextLane.id === activeLaneId;
       const selectedInLane = selectedLineIndex !== null && lane.elements.includes(absorptionLines[selectedLineIndex].element);
       elementButtons.forEach((button) => {
         const inLane = lane.elements.includes(button.dataset.element);
         button.hidden = !inLane;
-        button.disabled = !spectrumAligned || !selectedInLane || !inLane || challengeEnded;
+        button.disabled = !spectrumAligned || !selectedInLane || !inLane || !isNextLane || challengeEnded;
       });
     }
 
     function refreshLaneControls() {
       const lane = activeLane();
       const matched = laneMatchCount(lane);
+      const nextLane = nextChallengeLane();
+      const isNextLane = nextLane !== null && nextLane.id === activeLaneId;
       laneTargetName.textContent = `${lane.name} targets:`;
       laneTargetElements.textContent = lane.elements.join(" and ");
       laneTargetRequirement.textContent = String(lane.requiredMatches);
+      laneTurnGuidance.textContent = nextLane === null
+        ? "All six locks are open."
+        : isNextLane
+          ? `${nextLane.name} is next. Match one ${nextLane.elements.join(" or ")} feature, then switch lanes.`
+          : `${nextLane.name} is next. Switch lanes before selecting an absorption line.`;
       laneButtons.forEach((button) => {
         const buttonLane = spectroscopeLanes.find((candidate) => candidate.id === button.dataset.laneButton);
         const buttonMatched = laneMatchCount(buttonLane);
         const total = absorptionLines.filter((line) => buttonLane.elements.includes(line.element)).length;
         const isActive = buttonLane.id === activeLaneId;
+        const isNextTarget = nextLane !== null && buttonLane.id === nextLane.id;
         button.classList.toggle("is-active", isActive);
+        button.classList.toggle("is-next-target", isNextTarget);
         button.setAttribute("aria-pressed", String(isActive));
         button.setAttribute(
           "aria-label",
-          `Switch to ${buttonLane.name}, targets ${buttonLane.elements.join(" and ")}, ${buttonMatched} of ${total} features identified, ${buttonLane.requiredMatches} challenge locks.`
+          `Switch to ${buttonLane.name}, targets ${buttonLane.elements.join(" and ")}, ${buttonMatched} of ${total} features identified, ${buttonLane.requiredMatches} challenge locks${isNextTarget ? ", next required lane" : ""}.`
         );
         button.querySelector("[data-lane-progress]").textContent = `${buttonMatched}/${total} features`;
+        button.querySelector("[data-lane-next]").hidden = !isNextTarget;
       });
       lineButtons.forEach((button, index) => {
         const inLane = lane.elements.includes(absorptionLines[index].element);
         button.classList.toggle("is-out-of-lane", !inLane);
-        button.disabled = !spectrumAligned || identifiedLines.has(index) || !inLane || challengeEnded;
+        button.disabled = !spectrumAligned || identifiedLines.has(index) || !inLane || !isNextLane || challengeEnded;
       });
       spectrumBand.querySelectorAll(".spectrum-notch").forEach((notch) => {
         notch.classList.toggle("is-out-of-lane", !lane.elements.includes(notch.dataset.element));
@@ -1022,9 +1050,12 @@
       const hasUnidentifiedLines = absorptionLines.some((line, index) =>
         lane.elements.includes(line.element) && !identifiedLines.has(index)
       );
-      lineDetail.textContent = hasUnidentifiedLines
-        ? `${lane.name} active. Select a ${lane.elements.join(" or ")} line, then match its element.`
-        : `${lane.name} targets are identified. Switch lanes to continue the challenge.`;
+      const nextLane = nextChallengeLane();
+      lineDetail.textContent = nextLane !== null && nextLane.id !== lane.id
+        ? `${nextLane.name} has the next lock. Switch lanes before selecting another line.`
+        : hasUnidentifiedLines
+          ? `${lane.name} active. Select a ${lane.elements.join(" or ")} line, then match its element.`
+          : `${lane.name} targets are identified. Switch lanes to continue the challenge.`;
     }
 
     function wavelengthRange(line) {
@@ -1060,10 +1091,7 @@
       challengeLockCountOutput.textContent = `${opened}/${challengeLockTarget} opened`;
       challengeLocks.forEach((lock, index) => {
         const lane = spectroscopeLanes.find((candidate) => candidate.id === lock.dataset.lane);
-        const lockIndexInLane = challengeLocks
-          .slice(0, index)
-          .filter((previousLock) => previousLock.dataset.lane === lane.id).length;
-        const isOpen = lockIndexInLane < laneMatchCount(lane);
+        const isOpen = index < opened;
         lock.classList.toggle("is-open", isOpen);
         lock.setAttribute("aria-label", `Lock ${index + 1}, ${lane.name}, ${isOpen ? "open" : "sealed"}`);
         lock.querySelector(".challenge-lock-state").textContent = isOpen ? "OPEN" : "SEALED";
@@ -1113,7 +1141,7 @@
       if (challengeEnded || countdownInterval !== null) return;
       timerStarted = true;
       countdownDeadline = Date.now() + remainingSeconds * 1000;
-      challengeTimerHint.textContent = "Timer running. Complete Lane A's three stages and meet the Lane B target before it reaches zero.";
+      challengeTimerHint.textContent = "Timer running. Alternate between Lane A and Lane B, starting with Lane A.";
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
     }
@@ -1144,7 +1172,7 @@
       spectrumGuidance.textContent = "Align the spectroscope to capture light and reveal the spectrum.";
       spectrumProgress.textContent = `0 of ${absorptionLines.length} absorption features identified.`;
       comboReward.textContent = "Match 3 unique lines in a row for +200 points; complete an element lock for +250.";
-      challengeTimerHint.textContent = `Complete Lane A's three stages and open 3 Lane B locks in ${challengeDurationSeconds} seconds. The timer starts with your first line selection.`;
+      challengeTimerHint.textContent = `Open six locks by alternating between Lane A and Lane B, starting with Lane A. The timer starts with your first line selection.`;
       renderCountdown();
       refreshElementLocks();
       refreshChallengeLocks();
@@ -1163,6 +1191,13 @@
         lineButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
         lineDetail.textContent = `${absorptionLines[index].label} is already identified and locked in.`;
         updateElementChoices();
+        return;
+      }
+      const nextLane = nextChallengeLane();
+      if (nextLane === null || activeLaneId !== nextLane.id) {
+        if (nextLane !== null) {
+          lineDetail.textContent = `${nextLane.name} has the next lock. Switch lanes before selecting another line.`;
+        }
         return;
       }
       if (!activeLane().elements.includes(absorptionLines[index].element)) return;
@@ -1187,7 +1222,8 @@
         return;
       }
       const line = absorptionLines[selectedLineIndex];
-      if (!activeLane().elements.includes(line.element)) return;
+      const expectedLane = nextChallengeLane();
+      if (expectedLane === null || activeLaneId !== expectedLane.id || !activeLane().elements.includes(line.element)) return;
       const chosenButton = elementButtons.find((button) => button.dataset.element === element);
       if (!chosenButton) return;
       if (element !== line.element) {
@@ -1205,6 +1241,7 @@
       }
 
       identifiedLines.add(selectedLineIndex);
+      const followingLane = nextChallengeLane();
       comboStreak += 1;
       bestCombo = Math.max(bestCombo, comboStreak);
       fieldScore += 100;
@@ -1247,7 +1284,7 @@
         lineDetail.textContent = `Lane A's three challenge stages are complete. Switch to Lane B to continue Level 1. ${rewards.join(", ")}.`;
         spectrumGuidance.textContent = "Lane A is complete. Switch to Lane B and match three Hydrogen or Sodium features to open the remaining locks.";
       } else {
-        lineDetail.textContent = `Correct lock: ${line.element} matches ${line.label} at ${wavelengthRange(line)}. ${rewards.join(", ")}. Select another feature.`;
+        lineDetail.textContent = `Correct lock: ${line.element} matches ${line.label} at ${wavelengthRange(line)}. ${rewards.join(", ")}. ${followingLane.name} is next; switch lanes to continue.`;
       }
       spectrumProgress.textContent = `${identifiedLines.size} of ${absorptionLines.length} absorption features identified.`;
       selectedLineIndex = null;

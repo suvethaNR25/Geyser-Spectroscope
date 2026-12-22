@@ -31,6 +31,7 @@ to see the completion screen; if time expires, retry the level.
 The challenge uses two switchable spectrum lanes: Lane A targets Calcium and
 Magnesium and has three escalating stages: identify any one feature, match at
 least one Calcium feature and the Magnesium triplet, then identify all three
-unique features. Lane B targets Hydrogen and Sodium and requires three
-matches. Switch lanes to see their active absorption lines and element choices;
-complete both lane targets to clear Level 1.
+unique features. Lane B targets Hydrogen and Sodium. Match locks in alternating
+Lane A / Lane B order, starting with Lane A; switch lanes after each correct
+match. Only the expected lane can be matched, and its next-lock indicator guides
+the sequence. Complete all six alternating targets to clear Level 1.
