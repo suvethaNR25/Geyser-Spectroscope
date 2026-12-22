@@ -7,12 +7,13 @@ the spectroscope at the spring:
 
 - Drag horizontally on the scene to rotate the instrument.
 - Use the left and right arrow keys for 1-degree adjustments; hold Shift for
-  5-degree adjustments.
-- Use the plus/minus buttons or the angle slider to fine-tune the aim.
+  5-degree adjustments or Alt for 0.1-degree adjustments.
+- Use the 0.1-degree nudge buttons or angle slider to fine-tune the aim.
 - Press Home while the scene is focused to reset the rotation.
 
-The alignment indicator turns green when the objective is within 1.5 degrees of
-the source's optical axis.
+The alignment indicator turns green within 1.5 degrees of the source's optical
+axis in Levels 1 and 3. Level 4 tightens this to 0.5 degrees and displays the
+precision target while you play.
 
 Once aligned, the visible spectrum appears with absorption features at their
 approximate wavelengths. Select a dark feature and match it to Hydrogen,
@@ -54,5 +55,11 @@ routes, a 90-second countdown, and eight exact-line puzzles. Lane A carries the
 two Calcium lines, Lane B carries all four Hydrogen lines, and Lane C carries
 the Magnesium triplet and Sodium doublet. The sequence crosses lanes A, B, C,
 B, A, B, C, B.
-Complete all eight locks to unlock the saved Level 4 badge. Level 4 gameplay is
-not included yet; unlocks are saved in this browser.
+
+Complete Level 3 to unlock the playable Level 4 challenge. Its 105-second run
+tracks four spectral signatures: the separate Calcium H/K pair, all four
+Hydrogen Balmer lines, the three-notch Magnesium b triplet, and the two-notch
+Sodium D doublet. Identify all eight exact features in pattern order across
+three lanes (A, A, B, B, B, B, C, C). Level 4 keeps the route blocks, rising
+pressure, and combo timer rewards, with a tighter ±0.5-degree alignment
+tolerance. Level unlocks are saved in this browser.

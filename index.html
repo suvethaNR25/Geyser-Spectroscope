@@ -323,7 +323,8 @@
       font-weight: 700;
     }
     .rotation-button:hover, .reset-button:hover { background: #eee8da; }
-    .alignment-slider { width: 100%; accent-color: var(--green); cursor: ew-resize; }
+    .rotation-button-fine { min-width: 52px; padding: 0 6px; font-size: 10px; }
+    .alignment-slider { width: 100%; min-width: 0; margin: 0; box-sizing: border-box; accent-color: var(--green); cursor: ew-resize; }
     .angle-readout { min-width: 86px; color: var(--green-dark); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
     .alignment-result {
       display: flex; justify-content: space-between; gap: 12px; align-items: center;
@@ -451,6 +452,17 @@
     .element-puzzle-heading span { color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
     .element-puzzle-heading strong { color: var(--green-dark); font-size: 10px; text-align: right; }
     .element-puzzle-clue { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .spectral-patterns { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--rust); background: #fffdf7; }
+    .spectral-patterns[hidden] { display: none !important; }
+    .spectral-patterns h4 { margin: 0 0 8px; color: var(--green-dark); font: 400 14px/1.2 var(--serif); }
+    .spectral-pattern-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .spectral-pattern { padding: 7px 8px; border: 1px solid #e1d9ca; border-radius: 3px; background: #f5f0e5; }
+    .spectral-pattern[aria-current="step"] { border-color: var(--rust); background: #f7e9e1; }
+    .spectral-pattern.is-complete { border-color: var(--green); background: #e8eee1; }
+    .spectral-pattern-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .spectral-pattern-heading strong { color: var(--green-dark); font-size: 9px; }
+    .spectral-pattern-heading output { color: var(--muted); font-size: 8px; font-variant-numeric: tabular-nums; }
+    .spectral-pattern p { margin: 4px 0 0; color: var(--muted); font-size: 8px; line-height: 1.4; }
     .lane-challenge { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--rust); background: #fffdf7; }
     .lane-challenge-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .lane-challenge-heading span { color: var(--rust); font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
@@ -500,10 +512,12 @@
       h1 { font-size: clamp(48px, 12vw, 68px); }
       .intro { margin: 17px 0 20px; }
       .steps { gap: 20px; }
-      .expedition-controls { grid-template-columns: 1fr auto; }
+      .expedition-controls { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+      .rotation-buttons { flex-wrap: wrap; }
       .alignment-slider { grid-column: 1 / -1; grid-row: 2; }
       .element-choices { grid-template-columns: repeat(2, 1fr); }
       .lane-switcher[data-lane-count="3"] { grid-template-columns: 1fr; }
+      .spectral-pattern-track { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 520px) {
@@ -568,6 +582,7 @@
             </svg>
           </button>
           <button class="start-button" id="start-level3-button" type="button" hidden>Start Level 3 · Three-lane challenge</button>
+          <button class="start-button" id="start-level4-button" type="button" hidden>Start Level 4 · Spectral patterns</button>
         </div>
 
         <div class="hero-art">
@@ -742,15 +757,18 @@
         <div class="rotation-buttons" aria-label="Rotate spectroscope">
           <button class="rotation-button" id="rotate-left" type="button" aria-label="Rotate left one degree">−</button>
           <button class="rotation-button" id="rotate-right" type="button" aria-label="Rotate right one degree">+</button>
+          <button class="rotation-button rotation-button-fine" id="rotate-left-fine" type="button" aria-label="Fine rotate left one tenth degree">−0.1°</button>
+          <button class="rotation-button rotation-button-fine" id="rotate-right-fine" type="button" aria-label="Fine rotate right one tenth degree">+0.1°</button>
         </div>
-        <input class="alignment-slider" id="alignment-slider" type="range" min="-180" max="180" step="1"
-          value="0" aria-label="Spectroscope rotation angle">
+        <input class="alignment-slider" id="alignment-slider" type="range" min="-180" max="180" step="0.1"
+          value="0" aria-label="Spectroscope rotation angle, adjustable by one tenth degree">
         <output class="angle-readout" id="angle-readout" for="alignment-slider">0°</output>
       </div>
       <div class="alignment-result" id="alignment-result" role="status" aria-live="polite">
         <strong id="alignment-label">Not aligned</strong>
         <span id="alignment-message">Rotate the scope to bring its crosshair onto the steam source.</span>
       </div>
+      <p class="control-hint advanced-alignment-hint" id="advanced-alignment-hint" hidden>Level 4 precision lock: align within ±0.5°. Use the 0.1° nudge buttons or Alt + ← / → for fine adjustment.</p>
       <section class="spectrum-lab is-locked" id="spectrum-lab" aria-labelledby="spectrum-title">
         <h3 id="spectrum-title">Read the absorption spectrum</h3>
         <p class="spectrum-intro" id="spectrum-guidance">Align the spectroscope to capture light and reveal the spectrum.</p>
@@ -787,6 +805,10 @@
               <strong id="element-puzzle-title">Warm-up · Calcium</strong>
             </div>
             <p class="element-puzzle-clue" id="element-puzzle-clue" aria-live="polite">Match either Calcium K or Calcium H to Calcium.</p>
+          </section>
+          <section class="spectral-patterns" id="spectral-patterns" aria-labelledby="spectral-patterns-title" hidden>
+            <h4 id="spectral-patterns-title">Spectral signatures</h4>
+            <ol class="spectral-pattern-track" id="spectral-pattern-track"></ol>
           </section>
           <section class="lane-challenge" id="lane-challenge" aria-labelledby="lane-challenge-heading">
             <div class="lane-challenge-heading">
@@ -839,7 +861,7 @@
         <p class="combo-reward" id="combo-reward">Match 3 unique lines in a row for +200 points; complete an element lock for +250.</p>
         <p class="control-hint" id="spectrum-progress">0 of 8 absorption features identified.</p>
       </section>
-      <p class="control-hint">Drag the scene or use ← / → to rotate; hold Shift for 5° steps. Use the slider for fine adjustment, or press Home to reset.</p>
+      <p class="control-hint">Drag the scene or use ← / → to rotate; hold Shift for 5° steps or Alt for 0.1° precision. Use the slider for fine adjustment, or press Home to reset.</p>
       </div>
     </div>
   </dialog>
@@ -857,6 +879,7 @@
     const level4UnlockBadge = document.querySelector("#level4-unlock-badge");
     const level4UnlockBanner = document.querySelector("#level4-unlock-banner");
     const startLevel3Button = document.querySelector("#start-level3-button");
+    const startLevel4Button = document.querySelector("#start-level4-button");
     const startNextLevelButton = document.querySelector("#start-next-level");
     const resultScore = document.querySelector("#result-score");
     const resultCombo = document.querySelector("#result-combo");
@@ -879,6 +902,10 @@
     const elementPuzzleProgress = document.querySelector("#element-puzzle-progress");
     const elementPuzzleTitle = document.querySelector("#element-puzzle-title");
     const elementPuzzleClue = document.querySelector("#element-puzzle-clue");
+    const spectralPatternsPanel = document.querySelector("#spectral-patterns");
+    const spectralPatternTrack = document.querySelector("#spectral-pattern-track");
+    const advancedAlignmentHint = document.querySelector("#advanced-alignment-hint");
+    let spectralPatternItems = [];
     const pressurePanel = document.querySelector("#geyser-pressure");
     const pressureMeter = document.querySelector("#pressure-meter");
     const pressureValue = document.querySelector("#pressure-value");
@@ -913,7 +940,7 @@
     const source = { x: 600, y: 158 };
     const pivot = { x: 250, y: 315 };
     const objective = { x: 168, y: -94 };
-    const alignmentTolerance = 1.5;
+    let alignmentTolerance = 1.5;
     const lineSelectionToleranceNm = 6;
     let challengeDurationSeconds = 90;
     const timeBonusPerSecond = 10;
@@ -946,13 +973,31 @@
       { laneId: "lane-c", element: "Sodium", lineIndex: 6, title: "Vent 7 · Sodium", clue: "Match the paired Sodium D doublet." },
       { laneId: "lane-b", element: "Hydrogen", lineIndex: 7, title: "Final current · Hydrogen", clue: "Identify Hydrogen H-alpha to finish the cross-current." }
     ];
+    const level4Patterns = [
+      { id: "calcium-pair", name: "Calcium H/K pair", lineIndices: [0, 1], description: "Two distinct violet absorption lines." },
+      { id: "balmer-series", name: "Hydrogen Balmer series", lineIndices: [2, 3, 4, 7], description: "Four Hydrogen lines spanning violet to red." },
+      { id: "magnesium-triplet", name: "Magnesium b triplet", lineIndices: [5], description: "One composite feature containing three close notches." },
+      { id: "sodium-doublet", name: "Sodium D doublet", lineIndices: [6], description: "One composite feature containing two close notches." }
+    ];
+    const level4Puzzles = [
+      { laneId: "lane-a", element: "Calcium", lineIndex: 0, patternId: "calcium-pair", title: "Calcium signature · K line", clue: "Start the Calcium H/K pair with its sharper violet line." },
+      { laneId: "lane-a", element: "Calcium", lineIndex: 1, patternId: "calcium-pair", title: "Calcium signature · H line", clue: "Complete the pair with the neighboring Calcium H line." },
+      { laneId: "lane-b", element: "Hydrogen", lineIndex: 2, patternId: "balmer-series", title: "Balmer series · H-delta", clue: "Begin the four-line Hydrogen series at H-delta." },
+      { laneId: "lane-b", element: "Hydrogen", lineIndex: 3, patternId: "balmer-series", title: "Balmer series · H-gamma", clue: "Continue the Hydrogen pattern with H-gamma." },
+      { laneId: "lane-b", element: "Hydrogen", lineIndex: 4, patternId: "balmer-series", title: "Balmer series · H-beta", clue: "Track the series to the blue-green H-beta line." },
+      { laneId: "lane-b", element: "Hydrogen", lineIndex: 7, patternId: "balmer-series", title: "Balmer series · H-alpha", clue: "Complete the Balmer series with its red H-alpha line." },
+      { laneId: "lane-c", element: "Magnesium", lineIndex: 5, patternId: "magnesium-triplet", title: "Composite signature · Magnesium", clue: "Resolve all three close notches as the Magnesium b triplet." },
+      { laneId: "lane-c", element: "Sodium", lineIndex: 6, patternId: "sodium-doublet", title: "Composite signature · Sodium", clue: "Resolve the two close notches as the Sodium D doublet." }
+    ];
     const challengeLevels = {
-      1: { lanes: level1Lanes, puzzles: level1Puzzles, durationSeconds: 90 },
-      3: { lanes: level3Lanes, puzzles: level3Puzzles, durationSeconds: 90 }
+      1: { lanes: level1Lanes, puzzles: level1Puzzles, durationSeconds: 90, alignmentTolerance: 1.5, patterns: [] },
+      3: { lanes: level3Lanes, puzzles: level3Puzzles, durationSeconds: 90, alignmentTolerance: 1.5, patterns: [] },
+      4: { lanes: level3Lanes, puzzles: level4Puzzles, durationSeconds: 105, alignmentTolerance: 0.5, patterns: level4Patterns }
     };
     let currentChallengeLevel = 1;
     let spectroscopeLanes = challengeLevels[1].lanes;
     let challengePuzzles = challengeLevels[1].puzzles;
+    let spectralPatterns = [];
     let challengeLockTarget = spectroscopeLanes.reduce((total, lane) => total + lane.requiredMatches, 0);
     const absorptionLines = [
       { wavelength: 393.4, marks: [393.4], label: "Calcium K", element: "Calcium" },
@@ -1008,6 +1053,7 @@
     level3UnlockBadge.hidden = !level3Unlocked;
     level4UnlockBadge.hidden = !level4Unlocked;
     startLevel3Button.hidden = !level3Unlocked;
+    startLevel4Button.hidden = !level4Unlocked;
 
     absorptionLines.forEach((line, index) => {
       line.marks.forEach((wavelength) => {
@@ -1154,12 +1200,55 @@
       challengeLockTrack.replaceChildren(...challengeLocks);
     }
 
+    function renderSpectralPatterns() {
+      spectralPatternItems = spectralPatterns.map((pattern) => {
+        const item = document.createElement("li");
+        item.className = "spectral-pattern";
+        const heading = document.createElement("div");
+        heading.className = "spectral-pattern-heading";
+        const name = document.createElement("strong");
+        name.textContent = pattern.name;
+        const progress = document.createElement("output");
+        progress.setAttribute("data-pattern-progress", "");
+        progress.textContent = `0/${pattern.lineIndices.length} features`;
+        const description = document.createElement("p");
+        description.textContent = pattern.description;
+        heading.append(name, progress);
+        item.append(heading, description);
+        return item;
+      });
+      spectralPatternTrack.replaceChildren(...spectralPatternItems);
+    }
+
+    function refreshSpectralPatterns() {
+      const puzzle = nextChallengePuzzle();
+      spectralPatternItems.forEach((item, index) => {
+        const pattern = spectralPatterns[index];
+        const matched = pattern.lineIndices.filter((lineIndex) => identifiedLines.has(lineIndex)).length;
+        const complete = matched === pattern.lineIndices.length;
+        const current = puzzle !== null && puzzle.patternId === pattern.id;
+        item.classList.toggle("is-complete", complete);
+        if (current) {
+          item.setAttribute("aria-current", "step");
+        } else {
+          item.removeAttribute("aria-current");
+        }
+        item.setAttribute(
+          "aria-label",
+          `${pattern.name}, ${matched} of ${pattern.lineIndices.length} features identified, ${complete ? "complete" : current ? "current" : "upcoming"}`
+        );
+        item.querySelector("[data-pattern-progress]").textContent = `${matched}/${pattern.lineIndices.length} features`;
+      });
+    }
+
     function configureChallengeLevel(levelNumber) {
       const config = challengeLevels[levelNumber];
-      if (!config || (levelNumber === 3 && !level3Unlocked)) return false;
+      if (!config || (levelNumber === 3 && !level3Unlocked) || (levelNumber === 4 && !level4Unlocked)) return false;
       currentChallengeLevel = levelNumber;
       spectroscopeLanes = config.lanes;
       challengePuzzles = config.puzzles;
+      spectralPatterns = config.patterns;
+      alignmentTolerance = config.alignmentTolerance;
       challengeLockTarget = spectroscopeLanes.reduce((total, lane) => total + lane.requiredMatches, 0);
       challengeDurationSeconds = config.durationSeconds;
       activeLaneId = spectroscopeLanes[0].id;
@@ -1170,11 +1259,16 @@
       );
       challengeKicker.textContent = currentChallengeLevel === 1
         ? `Level 1 · ${challengeLockTarget} locks`
-        : `Level 3 · Three lanes · ${challengeLockTarget} locks`;
+        : currentChallengeLevel === 3
+          ? `Level 3 · Three lanes · ${challengeLockTarget} locks`
+          : `Level 4 · Four spectral signatures · ${challengeLockTarget} locks`;
       challengeLockCountOutput.textContent = `0/${challengeLockTarget} opened`;
       laneChallenge.hidden = currentChallengeLevel !== 1;
+      spectralPatternsPanel.hidden = spectralPatterns.length === 0;
+      advancedAlignmentHint.hidden = currentChallengeLevel !== 4;
       renderLaneButtons();
       renderChallengeLocks();
+      renderSpectralPatterns();
       return true;
     }
 
@@ -1183,11 +1277,20 @@
       if (puzzle === null) {
         elementPuzzleProgress.textContent = `${challengeLockTarget} of ${challengeLockTarget} puzzles solved`;
         elementPuzzleTitle.textContent = "All elemental puzzles solved";
-        elementPuzzleClue.textContent = "All six unique matches are locked in.";
+        elementPuzzleClue.textContent = currentChallengeLevel === 4
+          ? "All four multi-line spectral signatures are complete."
+          : "All unique matches are locked in.";
         return;
       }
       const lane = spectroscopeLanes.find((candidate) => candidate.id === puzzle.laneId);
-      elementPuzzleProgress.textContent = `Puzzle ${identifiedLines.size + 1} of ${challengePuzzles.length} · ${lane.name}`;
+      if (currentChallengeLevel === 4) {
+        const pattern = spectralPatterns.find((candidate) => candidate.id === puzzle.patternId);
+        const patternIndex = spectralPatterns.indexOf(pattern) + 1;
+        const matched = pattern.lineIndices.filter((lineIndex) => identifiedLines.has(lineIndex)).length;
+        elementPuzzleProgress.textContent = `Signature ${patternIndex} of ${spectralPatterns.length} · ${matched}/${pattern.lineIndices.length} features`;
+      } else {
+        elementPuzzleProgress.textContent = `Puzzle ${identifiedLines.size + 1} of ${challengePuzzles.length} · ${lane.name}`;
+      }
       elementPuzzleTitle.textContent = puzzle.title;
       elementPuzzleClue.textContent = puzzle.clue;
     }
@@ -1267,7 +1370,7 @@
       laneTargetRequirement.textContent = String(lane.requiredMatches);
       const puzzle = nextChallengePuzzle();
       if (nextLane === null) {
-        laneTurnGuidance.textContent = "All six elemental puzzles are solved.";
+        laneTurnGuidance.textContent = `All ${challengeLockTarget} elemental puzzles are solved.`;
       } else if (nextLaneBlocked) {
         laneTurnGuidance.textContent = `${nextLane.name} is temporarily blocked. Wait for its route to reopen before Puzzle ${identifiedLines.size + 1}.`;
       } else if (!laneSelected) {
@@ -1311,6 +1414,7 @@
       updateElementChoices();
       refreshLaneChallenge();
       refreshElementPuzzle();
+      refreshSpectralPatterns();
     }
 
     function switchLane(laneId) {
@@ -1439,7 +1543,8 @@
       const unlockedLevel4Now = completed && currentChallengeLevel === 3;
       level3UnlockBanner.hidden = !unlockedLevel3Now;
       level4UnlockBanner.hidden = !unlockedLevel4Now;
-      startNextLevelButton.hidden = !unlockedLevel3Now;
+      startNextLevelButton.hidden = !(unlockedLevel3Now || unlockedLevel4Now);
+      startNextLevelButton.textContent = unlockedLevel4Now ? "Start Level 4 · Spectral patterns" : "Start Level 3 · Three-lane challenge";
       if (unlockedLevel3Now) {
         level3Unlocked = true;
         level3UnlockBadge.hidden = false;
@@ -1452,6 +1557,7 @@
       } else if (unlockedLevel4Now) {
         level4Unlocked = true;
         level4UnlockBadge.hidden = false;
+        startLevel4Button.hidden = false;
         try {
           window.localStorage.setItem(level4UnlockStorageKey, "true");
         } catch (error) {
@@ -1505,7 +1611,9 @@
       if (challengeEnded || countdownInterval !== null) return;
       timerStarted = true;
       countdownDeadline = Date.now() + remainingSeconds * 1000;
-      challengeTimerHint.textContent = `Timer running. Select an open lane for each puzzle; routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds while pressure keeps rising. Earn 10 points for each second left at completion.`;
+      challengeTimerHint.textContent = currentChallengeLevel === 4
+        ? `Timer running. Assemble four multi-line signatures across eight locks. Keep alignment within ±${alignmentTolerance.toFixed(1)}°; every third combo match adds ${comboTimeRewardSeconds} seconds while pressure keeps rising.`
+        : `Timer running. Select an open lane for each puzzle; routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds while pressure keeps rising. Earn 10 points for each second left at completion.`;
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
     }
@@ -1543,7 +1651,9 @@
       spectrumGuidance.textContent = "Align the spectroscope to capture light and reveal the spectrum.";
       spectrumProgress.textContent = `0 of ${absorptionLines.length} absorption features identified.`;
       comboReward.textContent = "Match 3 unique lines in a row for +200 points; complete an element lock for +250.";
-      challengeTimerHint.textContent = `Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.`;
+      challengeTimerHint.textContent = currentChallengeLevel === 4
+        ? `Align within ±${alignmentTolerance.toFixed(1)}° to reveal the lines. Select each required feature in the four spectral signatures; routes close briefly after correct matches.`
+        : `Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.`;
       renderCountdown();
       refreshElementLocks();
       refreshChallengeLocks();
@@ -1724,24 +1834,26 @@
       const error = wrapAngle(rotation - aimAngle);
       const aligned = Math.abs(error) <= alignmentTolerance;
       const near = Math.abs(error) <= 12;
+      const errorDisplay = Math.abs(error).toFixed(currentChallengeLevel === 4 ? 2 : 1);
 
       scopeGroup.setAttribute("transform", `translate(${pivot.x} ${pivot.y}) rotate(${rotation})`);
       lightGuide.setAttribute("x2", lens.x.toFixed(2));
       lightGuide.setAttribute("y2", lens.y.toFixed(2));
       lightGuide.classList.toggle("is-near", near);
       targetRing.classList.toggle("is-aligned", aligned);
-      slider.value = String(Math.round(rotation));
-      angleReadout.value = `${Math.round(rotation)}°`;
-      angleReadout.textContent = `${Math.round(rotation)}°`;
+      const displayedRotation = Math.round(rotation * 10) / 10;
+      slider.value = String(displayedRotation);
+      angleReadout.value = `${displayedRotation.toFixed(1)}°`;
+      angleReadout.textContent = `${displayedRotation.toFixed(1)}°`;
       alignmentResult.classList.toggle("is-aligned", aligned);
       alignmentLabel.textContent = aligned ? "Light aligned" : "Not aligned";
       alignmentMessage.textContent = aligned
         ? "Excellent. The objective is on-axis with the steam source; the light can enter the spectroscope."
-        : `${Math.abs(error).toFixed(1)}° off target. Rotate ${error > 0 ? "left" : "right"} to align the objective with the source.`;
+        : `${errorDisplay}° off target. Rotate ${error > 0 ? "left" : "right"} to align the objective with the source.`;
       setSpectrumAvailability(aligned);
       stage.setAttribute("aria-label", aligned
-        ? "Spectroscope aligned with the steam source. Drag horizontally or use the left and right arrow keys to rotate."
-        : `Spectroscope ${Math.abs(error).toFixed(1)} degrees from alignment. Drag horizontally or use the left and right arrow keys to rotate.`);
+        ? "Spectroscope aligned with the steam source. Drag horizontally or use the left and right arrow keys to rotate; hold Alt for fine adjustment."
+        : `Spectroscope ${errorDisplay} degrees from alignment. Drag horizontally or use the left and right arrow keys to rotate; hold Alt for fine adjustment.`);
     }
 
     function launchChallenge(levelNumber) {
@@ -1752,7 +1864,8 @@
 
     startButton.addEventListener("click", () => launchChallenge(1));
     startLevel3Button.addEventListener("click", () => launchChallenge(3));
-    startNextLevelButton.addEventListener("click", () => launchChallenge(3));
+    startLevel4Button.addEventListener("click", () => launchChallenge(4));
+    startNextLevelButton.addEventListener("click", () => launchChallenge(currentChallengeLevel === 1 ? 3 : 4));
 
     closeButton.addEventListener("click", () => dialog.close());
     retryChallengeButton.addEventListener("click", resetChallenge);
@@ -1762,11 +1875,13 @@
       if (button) switchLane(button.dataset.laneButton);
     });
     dialog.addEventListener("close", () => {
-      (currentChallengeLevel === 3 ? startLevel3Button : startButton).focus();
+      (currentChallengeLevel === 4 ? startLevel4Button : currentChallengeLevel === 3 ? startLevel3Button : startButton).focus();
     });
     slider.addEventListener("input", () => setRotation(Number(slider.value)));
     document.querySelector("#rotate-left").addEventListener("click", () => setRotation(rotation - 1));
     document.querySelector("#rotate-right").addEventListener("click", () => setRotation(rotation + 1));
+    document.querySelector("#rotate-left-fine").addEventListener("click", () => setRotation(rotation - 0.1));
+    document.querySelector("#rotate-right-fine").addEventListener("click", () => setRotation(rotation + 0.1));
     elementButtons.forEach((button) => {
       button.addEventListener("click", () => identifySelectedLine(button.dataset.element));
     });
@@ -1774,7 +1889,7 @@
     stage.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
-        const step = event.shiftKey ? 5 : 1;
+        const step = event.altKey ? 0.1 : event.shiftKey ? 5 : 1;
         setRotation(rotation + (event.key === "ArrowRight" ? step : -step));
       } else if (event.key === "Home") {
         event.preventDefault();
