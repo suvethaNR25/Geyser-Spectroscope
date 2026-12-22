@@ -40,7 +40,10 @@ least one Calcium feature and the Magnesium triplet, then identify all three
 unique features. Lane B targets Hydrogen and Sodium. The six puzzle targets
 alternate lanes in this order: Calcium, Hydrogen, Magnesium triplet, Sodium
 doublet, the other Calcium line, then a different Hydrogen line. Match each
-feature to its element and switch lanes after every correct lock. Out-of-order
+feature to its element by selecting an available lane before each puzzle.
+After a correct match, the route you used is temporarily blocked for five
+seconds at most; opening the next lock rotates route availability. The lane
+controls show which routes are open or closed. Out-of-order
 correct identifications do not score or open a lock. The next puzzle and lock
 are highlighted; faster completions earn a larger timer bonus.
 
