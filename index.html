@@ -496,6 +496,20 @@
     .overlap-status { min-height: 15px; margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
     .overlap-status.is-resolved { color: var(--green-dark); font-weight: 800; }
     .overlap-status.is-error { color: #a64f37; font-weight: 800; }
+    .element-lock-chain { margin: 0 0 12px; padding: 11px 12px; border: 1px solid #d7cdb9; border-radius: 4px; background: #fffdf7; }
+    .element-lock-chain[hidden] { display: none !important; }
+    .element-lock-chain-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .element-lock-chain-heading strong { color: var(--green-dark); font: 400 14px/1.2 var(--serif); }
+    .element-lock-chain-heading output { color: var(--rust); font-size: 9px; font-weight: 800; text-transform: uppercase; }
+    .element-lock-chain-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .element-lock-chain-item { position: relative; min-height: 48px; padding: 8px 6px; border: 1px solid #dfd6c5; border-radius: 3px; color: var(--muted); background: #f5f0e5; text-align: center; }
+    .element-lock-chain-item::after { position: absolute; top: 50%; right: -8px; width: 8px; height: 1px; background: #bdb49e; content: ""; }
+    .element-lock-chain-item:last-child::after { display: none; }
+    .element-lock-chain-item.is-current { border-color: var(--rust); color: var(--rust); background: #f7e9e1; }
+    .element-lock-chain-item.is-open { border-color: var(--green); color: #fffdf6; background: var(--green); }
+    .element-lock-chain-item span, .element-lock-chain-item strong { display: block; }
+    .element-lock-chain-item span { font-size: 7px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; }
+    .element-lock-chain-item strong { margin-top: 4px; font: 400 12px/1.2 var(--serif); }
     .spectrum-notch.is-out-of-lane { opacity: .16; }
     .absorption-line.is-out-of-lane { opacity: .2; }
     .element-choice[hidden] { display: none !important; }
@@ -860,6 +874,23 @@
             </div>
             <p class="overlap-status" id="overlap-status" role="status" aria-live="polite">Set the resolution to 0.7 nm or less to separate this blended signature.</p>
           </section>
+          <section class="element-lock-chain" id="element-lock-chain" aria-labelledby="element-lock-chain-title" hidden>
+            <div class="element-lock-chain-heading">
+              <strong id="element-lock-chain-title">Connected elemental locks</strong>
+              <output id="element-lock-chain-state">0/3 linked</output>
+            </div>
+            <ol class="element-lock-chain-track" id="element-lock-chain-track" aria-label="Required elemental lock sequence">
+              <li class="element-lock-chain-item" data-chain-element="Calcium" aria-label="Calcium, sequence lock 1">
+                <span>Lock 1</span><strong>Calcium</strong>
+              </li>
+              <li class="element-lock-chain-item" data-chain-element="Magnesium" aria-label="Magnesium, sequence lock 2">
+                <span>Lock 2</span><strong>Magnesium</strong>
+              </li>
+              <li class="element-lock-chain-item" data-chain-element="Sodium" aria-label="Sodium, sequence lock 3">
+                <span>Lock 3</span><strong>Sodium</strong>
+              </li>
+            </ol>
+          </section>
           <ol class="challenge-lock-track" id="challenge-lock-track" aria-label="Challenge locks"></ol>
           <p class="challenge-timer-hint" id="challenge-timer-hint">Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds 5 seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.</p>
         </div>
@@ -952,6 +983,9 @@
     const overlapNotches = document.querySelector("#overlap-notches");
     const overlapLockButton = document.querySelector("#overlap-lock-button");
     const overlapStatus = document.querySelector("#overlap-status");
+    const elementLockChain = document.querySelector("#element-lock-chain");
+    const elementLockChainState = document.querySelector("#element-lock-chain-state");
+    const elementLockChainItems = Array.from(document.querySelectorAll("[data-chain-element]"));
     let spectralPatternItems = [];
     const pressurePanel = document.querySelector("#geyser-pressure");
     const pressureMeter = document.querySelector("#pressure-meter");
@@ -1077,6 +1111,8 @@
     let routeBlockedUntil = 0;
     let overlapSeparated = false;
     let overlapResolvedPatternId = null;
+    const elementalLockChain = ["Calcium", "Magnesium", "Sodium"];
+    let elementalLockChainIndex = 0;
     let lastRouteSeconds = -1;
     let comboStreak = 0;
     let bestCombo = 0;
@@ -1365,8 +1401,10 @@
       laneChallenge.hidden = currentChallengeLevel !== 1;
       spectralPatternsPanel.hidden = spectralPatterns.length === 0;
       overlapResolver.hidden = true;
+      elementLockChain.hidden = currentChallengeLevel !== 4;
       overlapSeparated = false;
       overlapResolvedPatternId = null;
+      elementalLockChainIndex = 0;
       advancedAlignmentHint.hidden = currentChallengeLevel !== 4;
       renderLaneButtons();
       renderChallengeLocks();
@@ -1460,8 +1498,11 @@
             puzzle !== null &&
             (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
           const overlapReady = !compositeNeedsResolution || overlapSeparated;
+          const chainLocked = currentChallengeLevel === 4 &&
+            elementalLockChain.includes(button.dataset.element) &&
+            button.dataset.element !== elementalLockChain[elementalLockChainIndex];
         button.hidden = !inLane;
-          button.disabled = !spectrumAligned || !selectedInLane || !inLane || !isNextLane || !overlapReady || isLaneBlocked(activeLaneId) || challengeEnded;
+          button.disabled = !spectrumAligned || !selectedInLane || !inLane || !isNextLane || !overlapReady || chainLocked || isLaneBlocked(activeLaneId) || challengeEnded;
       });
     }
 
@@ -1559,6 +1600,24 @@
       const first = line.marks[0].toFixed(1);
       const last = line.marks[line.marks.length - 1].toFixed(1);
       return first === last ? `${first} nm` : `${first}-${last} nm`;
+    }
+
+    function refreshElementLockChain() {
+      elementLockChainItems.forEach((item, index) => {
+        const isOpen = index < elementalLockChainIndex;
+        const isCurrent = currentChallengeLevel === 4 && index === elementalLockChainIndex;
+        item.classList.toggle("is-open", isOpen);
+        item.classList.toggle("is-current", isCurrent);
+        item.setAttribute(
+          "aria-label",
+          `${item.dataset.chainElement}, sequence lock ${index + 1}, ${isOpen ? "linked" : isCurrent ? "current" : "waiting"}`
+        );
+      });
+      elementLockChainState.textContent = `${elementalLockChainIndex}/3 linked`;
+      elementLockChainState.setAttribute(
+        "aria-label",
+        `${elementalLockChainIndex} of 3 elemental locks linked`
+      );
     }
 
     function refreshElementLocks() {
@@ -1746,6 +1805,7 @@
       routeBlockedUntil = 0;
       overlapSeparated = false;
       overlapResolvedPatternId = null;
+      elementalLockChainIndex = 0;
       overlapResolutionSlider.value = "1.8";
       overlapResolver.classList.remove("is-separated");
       overlapStatus.className = "overlap-status";
@@ -1770,6 +1830,7 @@
         : `Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.`;
       renderCountdown();
       refreshElementLocks();
+      refreshElementLockChain();
       refreshChallengeLocks();
       challengeContent.hidden = false;
       levelResult.hidden = true;
@@ -1853,10 +1914,15 @@
       }
       const chosenButton = elementButtons.find((button) => button.dataset.element === element);
       if (!chosenButton) return;
+      const chainElement = elementalLockChain[elementalLockChainIndex];
+      const outOfSequence = currentChallengeLevel === 4 &&
+        elementalLockChain.includes(element) &&
+        element !== chainElement;
       if (
         element !== line.element ||
         element !== puzzle.element ||
-        (puzzle.lineIndex !== undefined && selectedLineIndex !== puzzle.lineIndex)
+        (puzzle.lineIndex !== undefined && selectedLineIndex !== puzzle.lineIndex) ||
+        outOfSequence
       ) {
         const brokenStreak = comboStreak;
         comboStreak = 0;
@@ -1867,11 +1933,13 @@
         elementButtons.forEach((button) => button.classList.toggle("is-error", button === chosenButton));
         lineDetail.classList.remove("is-success");
         lineDetail.classList.add("is-error");
-        const errorMessage = element !== line.element
-          ? `Not quite. The ${line.label} at ${wavelengthRange(line)} belongs to a different element. Try another match.`
-          : element !== puzzle.element
-            ? `That line is ${line.element}, but Puzzle ${identifiedLines.size + 1} needs ${puzzle.element}. It was not scored.`
-            : `Puzzle ${identifiedLines.size + 1} needs ${absorptionLines[puzzle.lineIndex].label}. This line was not scored.`;
+        const errorMessage = outOfSequence
+          ? `Lock sequence blocked. Complete the ${chainElement} lock before opening ${element}. The chain was not scored.`
+          : element !== line.element
+            ? `Not quite. The ${line.label} at ${wavelengthRange(line)} belongs to a different element. Try another match.`
+            : element !== puzzle.element
+              ? `That line is ${line.element}, but Puzzle ${identifiedLines.size + 1} needs ${puzzle.element}. It was not scored.`
+              : `Puzzle ${identifiedLines.size + 1} needs ${absorptionLines[puzzle.lineIndex].label}. This line was not scored.`;
         lineDetail.textContent = `${brokenStreak > 0 ? `Your ${brokenStreak}x combo is broken. ` : ""}${errorMessage}`;
         return;
       }
@@ -1901,8 +1969,18 @@
         unlockedElements.add(line.element);
         fieldScore += 250;
         rewards.push(`+250 ${line.element} lock reward`);
+        if (currentChallengeLevel === 4 && elementalLockChain[elementalLockChainIndex] === line.element) {
+          elementalLockChainIndex += 1;
+          fieldScore += 50;
+          rewards.push(`connected chain ${elementalLockChainIndex}/3`);
+          if (elementalLockChainIndex === elementalLockChain.length) {
+            rewards.push("+150 full chain bonus");
+            fieldScore += 150;
+          }
+        }
       }
       refreshElementLocks();
+      refreshElementLockChain();
       lineDetail.classList.remove("is-error");
       lineDetail.classList.add("is-success");
       const lineButton = lineButtons[selectedLineIndex];
@@ -2066,6 +2144,7 @@
     stage.addEventListener("pointercancel", () => { dragStart = null; });
     configureChallengeLevel(1);
     refreshElementLocks();
+    refreshElementLockChain();
     refreshChallengeLocks();
     renderCountdown();
     setRotation(rotation);
