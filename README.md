@@ -78,6 +78,10 @@ Completing Level 5 unlocks Level 6 and the master spectroscope. The master
 deck adds elemental target, dispersion, and gain controls; Level 6 also uses
 ±0.3-degree alignment, a 135-second run, and eight targets across three master
 lanes.
+Level 6 presents three interconnected Master lanes—Violet, Visible, and Full
+spectrum—with an explicit synchronization panel. Each lane requires exact
+absorption-line matches, transfer-compatible elemental targets, dispersion,
+and gain before its link is complete.
 
 Level 4 is the accelerated advanced challenge: Lane C routes close after 3
 seconds instead of 5, geyser pressure rises 35% faster, and a 4-match combo

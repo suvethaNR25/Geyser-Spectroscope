@@ -521,6 +521,8 @@
     .element-lock-chain-item span, .element-lock-chain-item strong { display: block; }
     .element-lock-chain-item span { font-size: 7px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; }
     .element-lock-chain-item strong { margin-top: 4px; font: 400 12px/1.2 var(--serif); }
+    .lane-link-status { display: inline-flex; align-items: center; gap: 5px; margin-left: 5px; color: var(--green); font-size: 8px; font-weight: 800; }
+    .lane-link-status.is-connected { color: var(--green-dark); }
     .spectrum-notch.is-out-of-lane { opacity: .16; }
     .absorption-line.is-out-of-lane { opacity: .2; }
     .element-choice[hidden] { display: none !important; }
@@ -1212,6 +1214,7 @@
     let elementalLockChainIndex = 0;
     const laboratoryMachineChain = ["Machine A", "Machine B", "Machine C"];
     let laboratoryMachineIndex = 0;
+    let interconnectedLaneIndex = 0;
     let lastRouteSeconds = -1;
     let comboStreak = 0;
     let bestCombo = 0;
@@ -1362,7 +1365,12 @@
         route.className = "lane-route-status";
         route.setAttribute("data-lane-route", "");
         route.textContent = "ROUTE OPEN";
-        details.append(progress, document.createTextNode(` · Open ${lane.requiredMatches} locks`), next, route);
+        const link = document.createElement("span");
+        link.className = "lane-link-status";
+        link.setAttribute("data-lane-link", "");
+        link.hidden = true;
+        link.textContent = "LINK ACTIVE";
+        details.append(progress, document.createTextNode(` · Open ${lane.requiredMatches} locks`), next, link, route);
         button.append(name, elements, details);
         return button;
       });
@@ -1516,11 +1524,14 @@
       laneChallenge.hidden = currentChallengeLevel !== 1;
       spectralPatternsPanel.hidden = spectralPatterns.length === 0;
       overlapResolver.hidden = true;
-      elementLockChain.hidden = currentChallengeLevel !== 4 && currentChallengeLevel !== 5;
+      elementLockChain.hidden = currentChallengeLevel !== 4 && currentChallengeLevel !== 5 && currentChallengeLevel !== 6;
       overlapSeparated = false;
       overlapResolvedPatternId = null;
       elementalLockChainIndex = 0;
       laboratoryMachineIndex = 0;
+      interconnectedLaneIndex = 0;
+      laboratoryMachineIndex = 0;
+      interconnectedLaneIndex = 0;
       masterTargetSlider.value = "0";
       masterDispersionSlider.value = "1.0";
       masterGainSlider.value = "70";
@@ -1675,6 +1686,12 @@
         );
         button.querySelector("[data-lane-progress]").textContent = `${buttonMatched}/${total} features`;
         button.querySelector("[data-lane-next]").hidden = !isNextTarget;
+        const laneLink = button.querySelector("[data-lane-link]");
+        if (laneLink) {
+          laneLink.hidden = currentChallengeLevel !== 6;
+          laneLink.classList.toggle("is-connected", buttonLane.id === activeLaneId && laneSelected);
+          laneLink.textContent = buttonLane.id === activeLaneId && laneSelected ? "LINK ACTIVE" : "LINK READY";
+        }
         button.querySelector("[data-lane-route]").textContent = isBlocked
           ? `ROUTE CLOSED · ${blockedSeconds}s`
           : "ROUTE OPEN";
@@ -1691,6 +1708,7 @@
       refreshLaneChallenge();
       refreshElementPuzzle();
       refreshSpectralPatterns();
+      refreshElementLockChain();
     }
 
     function switchLane(laneId) {
@@ -1748,6 +1766,25 @@
     }
 
     function refreshElementLockChain() {
+      if (currentChallengeLevel === 6) {
+        const laneNames = ["Master A · Violet", "Master B · Visible", "Master C · Full spectrum"];
+        elementLockChain.querySelector("#element-lock-chain-title").textContent = "Interconnected master lanes";
+        elementLockChainItems.forEach((item, index) => {
+          const lane = spectroscopeLanes[index];
+          const isOpen = laneMatchCount(lane) >= lane.requiredMatches;
+          const isCurrent = nextChallengeLane()?.id === lane.id;
+          item.dataset.chainElement = laneNames[index];
+          item.querySelector("span").textContent = `Link ${index + 1}`;
+          item.querySelector("strong").textContent = laneNames[index].replace(/^Master [ABC] · /, "");
+          item.classList.toggle("is-open", isOpen);
+          item.classList.toggle("is-current", isCurrent);
+          item.setAttribute("aria-label", `${laneNames[index]}, interconnected lane ${index + 1}, ${isOpen ? "synchronized" : isCurrent ? "active" : "waiting"}`);
+        });
+        const synchronized = spectroscopeLanes.filter((lane) => laneMatchCount(lane) >= lane.requiredMatches).length;
+        elementLockChainState.textContent = `${synchronized}/3 synchronized`;
+        elementLockChainState.setAttribute("aria-label", `${synchronized} of 3 master lanes synchronized`);
+        return;
+      }
       if (currentChallengeLevel === 5) {
         const machineNames = ["Machine A · Calibrator", "Machine B · Resolver", "Machine C · Analyzer"];
         elementLockChain.querySelector("#element-lock-chain-title").textContent = "Sequential laboratory machines";
