@@ -540,6 +540,26 @@
     .level-result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
     .level-result.is-failed .level-result-kicker { color: #a64f37; }
     .level-result.is-failed .level-result-stat strong { color: #a64f37; }
+    .elemental-core { position: relative; width: 160px; height: 160px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%; }
+    .elemental-core[hidden] { display: none !important; }
+    .elemental-core-ring { position: absolute; inset: 12px; border: 1px solid #aeb99e; border-radius: 50%; box-shadow: 0 0 24px rgba(71,91,67,.12); }
+    .elemental-core-ring::before, .elemental-core-ring::after { position: absolute; inset: 14px; border: 1px dashed #bd7559; border-radius: 50%; content: ""; }
+    .elemental-core-ring::after { inset: 31px; border-style: solid; border-color: #d3ae67; }
+    .elemental-core-symbol { position: relative; z-index: 2; width: 54px; height: 54px; display: grid; place-items: center; border: 2px solid var(--green); border-radius: 50%; color: #fffdf6; background: var(--green); font: 700 15px/1 var(--serif); letter-spacing: 1px; box-shadow: 0 0 22px rgba(71,91,67,.45); }
+    .elemental-core-spark { position: absolute; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: #bd7559; box-shadow: 0 0 10px rgba(189,117,89,.8); }
+    .core-spark-a { top: 22px; left: 74px; }
+    .core-spark-b { top: 68px; right: 18px; background: #d3ae67; }
+    .core-spark-c { bottom: 22px; left: 48px; background: #668c78; }
+    .core-spark-d { top: 56px; left: 19px; background: #637ea3; }
+    .level-result.is-victory .elemental-core { animation: core-arrival .8s cubic-bezier(.2,.75,.25,1) both; }
+    .level-result.is-victory .elemental-core-ring { animation: core-ring-pulse 1.8s ease-in-out 3; }
+    .level-result.is-victory .elemental-core-spark { animation: core-spark-orbit 2.4s linear infinite; transform-origin: 6px 54px; }
+    .level-result.is-victory .core-spark-b { animation-delay: -.6s; }
+    .level-result.is-victory .core-spark-c { animation-delay: -1.2s; }
+    .level-result.is-victory .core-spark-d { animation-delay: -1.8s; }
+    @keyframes core-arrival { from { opacity: 0; transform: scale(.55) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes core-ring-pulse { 50% { border-color: #bd7559; box-shadow: 0 0 34px rgba(189,117,89,.34); } }
+    @keyframes core-spark-orbit { to { transform: rotate(360deg); } }
     @keyframes timer-pulse { to { opacity: .58; } }
     @keyframes steam-drift {
       0%, 100% { opacity: .55; transform: translateY(3px) scale(.98); }
@@ -731,6 +751,14 @@
     <div class="expedition-content">
       <section class="level-result" id="level-result" hidden aria-labelledby="level-result-title">
         <p class="level-result-kicker" id="level-result-kicker">Level 1 complete</p>
+        <div class="elemental-core" id="elemental-core" hidden aria-label="Final elemental core">
+          <span class="elemental-core-ring" aria-hidden="true"></span>
+          <span class="elemental-core-symbol" aria-hidden="true">CORE</span>
+          <span class="elemental-core-spark core-spark-a" aria-hidden="true"></span>
+          <span class="elemental-core-spark core-spark-b" aria-hidden="true"></span>
+          <span class="elemental-core-spark core-spark-c" aria-hidden="true"></span>
+          <span class="elemental-core-spark core-spark-d" aria-hidden="true"></span>
+        </div>
         <h2 id="level-result-title" tabindex="-1">Six locks opened</h2>
         <p class="level-result-copy" id="level-result-copy">You matched six absorption features before the countdown ended.</p>
         <div class="level-result-stats">
@@ -989,6 +1017,7 @@
     const levelResultTitle = document.querySelector("#level-result-title");
     const levelResultCopy = document.querySelector("#level-result-copy");
     const levelResultReward = document.querySelector("#level-result-reward");
+    const elementalCore = document.querySelector("#elemental-core");
     const level3UnlockBadge = document.querySelector("#level3-unlock-badge");
     const level3UnlockBanner = document.querySelector("#level3-unlock-banner");
     const level4UnlockBadge = document.querySelector("#level4-unlock-badge");
@@ -1973,6 +2002,11 @@
     function finishChallenge(completed) {
       if (challengeEnded) return;
       challengeEnded = true;
+      let elementalCoreBonus = 0;
+      if (completed && currentChallengeLevel === 7) {
+        elementalCoreBonus = 500;
+        fieldScore += elementalCoreBonus;
+      }
       const unlockedLevel3Now = completed && currentChallengeLevel === 1;
       const unlockedLevel4Now = completed && currentChallengeLevel === 3;
       const unlockedLevel5Now = completed && currentChallengeLevel === 4;
@@ -2046,24 +2080,32 @@
       challengeContent.hidden = true;
       levelResult.hidden = false;
       levelResult.classList.toggle("is-failed", !completed);
+      const isUltimateVictory = completed && currentChallengeLevel === 7;
+      levelResult.classList.toggle("is-victory", isUltimateVictory);
+      elementalCore.hidden = !isUltimateVictory;
       levelResultKicker.textContent = completed
         ? `Level ${currentChallengeLevel} complete`
         : `Level ${currentChallengeLevel} · time expired`;
       levelResultTitle.textContent = completed
-        ? challengeLockTarget === 12 ? "Twelve locks opened" :
+        ? isUltimateVictory ? "The elemental core is complete" :
+          challengeLockTarget === 12 ? "Twelve locks opened" :
           challengeLockTarget === 8 ? "Eight locks opened" : "Six locks opened"
         : "The plume has faded";
       levelResultCopy.textContent = completed
-        ? `You opened all ${challengeLockTarget} locks across ${spectroscopeLanes.length} lanes with ${formatTime(remainingSeconds)} remaining.`
+        ? isUltimateVictory
+          ? `All twelve spectral matches stabilized the elemental core across three lanes with ${formatTime(remainingSeconds)} remaining.`
+          : `You opened all ${challengeLockTarget} locks across ${spectroscopeLanes.length} lanes with ${formatTime(remainingSeconds)} remaining.`
         : `Time ran out with ${openChallengeLockCount()} of ${challengeLockTarget} locks open.`;
       resultScore.textContent = String(fieldScore);
       resultCombo.textContent = `${bestCombo}x`;
       resultTime.textContent = formatTime(remainingSeconds);
       levelResultReward.textContent = completed
-        ? `+${timeBonusPoints} time bonus · +${comboTimeAddedSeconds}s combo time · ${unlockedElements.size} elemental locks opened · Level ${currentChallengeLevel} cleared`
+        ? isUltimateVictory
+          ? `+${timeBonusPoints} time bonus · +${elementalCoreBonus} elemental core bonus · +${comboTimeAddedSeconds}s combo time · Final score ${fieldScore}`
+          : `+${timeBonusPoints} time bonus · +${comboTimeAddedSeconds}s combo time · ${unlockedElements.size} elemental locks opened · Level ${currentChallengeLevel} cleared`
         : `Best combo ${bestCombo}x · +${comboTimeAddedSeconds}s combo time · ${fieldScore} points. Retry to take another run at Level ${currentChallengeLevel}.`;
       retryChallengeButton.textContent = completed
-        ? `Play Level ${currentChallengeLevel} again`
+        ? isUltimateVictory ? "Play Again · Ultimate Challenge" : `Play Level ${currentChallengeLevel} again`
         : `Retry Level ${currentChallengeLevel}`;
       dialog.setAttribute("aria-labelledby", "level-result-title");
       levelResultTitle.focus();
@@ -2166,6 +2208,8 @@
       level7UnlockBanner.hidden = true;
       startNextLevelButton.hidden = true;
       levelResult.classList.remove("is-failed");
+      levelResult.classList.remove("is-victory");
+      elementalCore.hidden = true;
       dialog.setAttribute("aria-labelledby", "expedition-title");
       setRotation(0);
       stage.focus();

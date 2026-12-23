@@ -91,6 +91,10 @@ Level 7 uses ±0.2-degree alignment, a 150-second countdown, 12 exact
 spectral matches across three linked lanes, secondary Calcium, Hydrogen,
 Magnesium, and Sodium lines, 1-second route blocks, and pressure cycles twice
 as fast.
+Completing Level 7 opens the final elemental-core victory screen. The core
+animation highlights the stabilized spectral elements, awards a 500-point
+elemental-core bonus, shows the final field score, and provides a Play Again
+button for replaying the ultimate challenge.
 
 Level 4 is the accelerated advanced challenge: Lane C routes close after 3
 seconds instead of 5, geyser pressure rises 35% faster, and a 4-match combo
