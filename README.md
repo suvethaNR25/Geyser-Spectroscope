@@ -70,6 +70,11 @@ then Sodium in that sequence. Out-of-order elemental locks remain unavailable.
 Completing the full chain adds a 150-point chain bonus. Level unlocks are saved
 in this browser.
 
+Completing Level 4 unlocks Level 5, the multi-machine laboratory challenge.
+Level 5 requires the calibrator, resolver, and analyzer to be unlocked in
+sequence. It uses eight exact spectral puzzles, composite band separation,
+2-second route blocks, ±0.4-degree alignment, and pressure cycles 50% faster.
+
 Level 4 is the accelerated advanced challenge: Lane C routes close after 3
 seconds instead of 5, geyser pressure rises 35% faster, and a 4-match combo
 earns 300 points plus a 3-second timer extension. A mismatch breaks the combo

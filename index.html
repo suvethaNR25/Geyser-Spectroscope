@@ -610,6 +610,7 @@
           <p class="intro">A hidden geothermal basin is alive with clues. Set up your spectroscope, read the colors in the steam, and discover what the springs are made of.</p>
           <p class="level-unlock-badge" id="level3-unlock-badge" hidden><span>UNLOCKED</span> Level 3</p>
           <p class="level-unlock-badge" id="level4-unlock-badge" hidden><span>UNLOCKED</span> Level 4</p>
+          <p class="level-unlock-badge" id="level5-unlock-badge" hidden><span>UNLOCKED</span> Level 5</p>
           <button class="start-button" id="start-button" type="button">
             <span>Start expedition</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -618,6 +619,7 @@
           </button>
           <button class="start-button" id="start-level3-button" type="button" hidden>Start Level 3 · Three-lane challenge</button>
           <button class="start-button" id="start-level4-button" type="button" hidden>Start Level 4 · Spectral patterns</button>
+          <button class="start-button" id="start-level5-button" type="button" hidden>Start Level 5 · Laboratory sequence</button>
         </div>
 
         <div class="hero-art">
@@ -722,6 +724,7 @@
         <p class="level-result-reward" id="level-result-reward"></p>
         <p class="level3-unlock-banner" id="level3-unlock-banner" hidden role="status">Level 3 unlocked! Your progress has been saved for the next expedition.</p>
         <p class="level3-unlock-banner" id="level4-unlock-banner" hidden role="status">Level 4 unlocked! Your progress has been saved for the next expedition.</p>
+        <p class="level3-unlock-banner" id="level5-unlock-banner" hidden role="status">Level 5 unlocked! The multi-machine laboratory is now available.</p>
         <div class="level-result-actions">
           <button class="start-button" id="retry-challenge" type="button">Play Level 1 again</button>
           <button class="start-button" id="start-next-level" type="button" hidden>Start Level 3</button>
@@ -803,7 +806,7 @@
         <strong id="alignment-label">Not aligned</strong>
         <span id="alignment-message">Rotate the scope to bring its crosshair onto the steam source.</span>
       </div>
-      <p class="control-hint advanced-alignment-hint" id="advanced-alignment-hint" hidden>Level 4 precision lock: align within ±0.5°. Use the 0.1° nudge buttons or Alt + ← / → for fine adjustment.</p>
+      <p class="control-hint advanced-alignment-hint" id="advanced-alignment-hint" hidden>Advanced precision lock: align within ±0.5° (±0.4° in Level 5). Use the 0.1° nudge buttons or Alt + ← / → for fine adjustment.</p>
       <section class="spectrum-lab is-locked" id="spectrum-lab" aria-labelledby="spectrum-title">
         <h3 id="spectrum-title">Read the absorption spectrum</h3>
         <p class="spectrum-intro" id="spectrum-guidance">Align the spectroscope to capture light and reveal the spectrum.</p>
@@ -947,8 +950,11 @@
     const level3UnlockBanner = document.querySelector("#level3-unlock-banner");
     const level4UnlockBadge = document.querySelector("#level4-unlock-badge");
     const level4UnlockBanner = document.querySelector("#level4-unlock-banner");
+    const level5UnlockBadge = document.querySelector("#level5-unlock-badge");
+    const level5UnlockBanner = document.querySelector("#level5-unlock-banner");
     const startLevel3Button = document.querySelector("#start-level3-button");
     const startLevel4Button = document.querySelector("#start-level4-button");
+    const startLevel5Button = document.querySelector("#start-level5-button");
     const startNextLevelButton = document.querySelector("#start-next-level");
     const resultScore = document.querySelector("#result-score");
     const resultCombo = document.querySelector("#result-combo");
@@ -1017,6 +1023,7 @@
     const comboReward = document.querySelector("#combo-reward");
     const level3UnlockStorageKey = "geyser-spectroscope-level-3-unlocked";
     const level4UnlockStorageKey = "geyser-spectroscope-level-4-unlocked";
+    const level5UnlockStorageKey = "geyser-spectroscope-level-5-unlocked";
     const elementButtons = Array.from(document.querySelectorAll(".element-choice"));
     const source = { x: 600, y: 158 };
     const pivot = { x: 250, y: 315 };
@@ -1032,6 +1039,7 @@
     const level4ComboPoints = 300;
     const level4ComboTimeRewardSeconds = 3;
     const level4PressureMultiplier = 1.35;
+    const level5PressureMultiplier = 1.5;
     const level1Lanes = [
       { id: "lane-a", name: "Lane A", elements: ["Calcium", "Magnesium"], requiredMatches: 3 },
       { id: "lane-b", name: "Lane B", elements: ["Hydrogen", "Sodium"], requiredMatches: 3 }
@@ -1075,10 +1083,26 @@
       { laneId: "lane-c", element: "Magnesium", lineIndex: 5, patternId: "magnesium-triplet", title: "Composite signature · Magnesium", clue: "Resolve all three close notches as the Magnesium b triplet." },
       { laneId: "lane-c", element: "Sodium", lineIndex: 6, patternId: "sodium-doublet", title: "Composite signature · Sodium", clue: "Resolve the two close notches as the Sodium D doublet." }
     ];
+    const level5Lanes = [
+      { id: "machine-a", name: "Machine A · Calibrator", elements: ["Calcium", "Hydrogen"], requiredMatches: 3 },
+      { id: "machine-b", name: "Machine B · Resolver", elements: ["Magnesium", "Sodium", "Hydrogen"], requiredMatches: 3 },
+      { id: "machine-c", name: "Machine C · Analyzer", elements: ["Calcium", "Hydrogen", "Magnesium", "Sodium"], requiredMatches: 2 }
+    ];
+    const level5Puzzles = [
+      { laneId: "machine-a", element: "Calcium", lineIndex: 0, title: "Calibrator · Calcium K", clue: "Power the calibrator with the sharp Calcium K line." },
+      { laneId: "machine-a", element: "Hydrogen", lineIndex: 2, title: "Calibrator · H-delta", clue: "Tune the calibrator with Hydrogen H-delta." },
+      { laneId: "machine-a", element: "Hydrogen", lineIndex: 4, title: "Calibrator · H-beta", clue: "Complete the calibrator's three-line startup." },
+      { laneId: "machine-b", element: "Magnesium", lineIndex: 5, patternId: "magnesium-triplet", title: "Resolver · Magnesium", clue: "Resolve and transfer the Magnesium b triplet." },
+      { laneId: "machine-b", element: "Sodium", lineIndex: 6, patternId: "sodium-doublet", title: "Resolver · Sodium", clue: "Resolve and transfer the Sodium D doublet." },
+      { laneId: "machine-b", element: "Hydrogen", lineIndex: 7, title: "Resolver · H-alpha", clue: "Finalize the resolver with Hydrogen H-alpha." },
+      { laneId: "machine-c", element: "Hydrogen", lineIndex: 3, title: "Analyzer · H-gamma", clue: "Send Hydrogen H-gamma through the analyzer." },
+      { laneId: "machine-c", element: "Calcium", lineIndex: 1, title: "Analyzer · Calcium H", clue: "Complete the analyzer's calcium calibration." }
+    ];
     const challengeLevels = {
       1: { lanes: level1Lanes, puzzles: level1Puzzles, durationSeconds: 90, alignmentTolerance: 1.5, patterns: [] },
       3: { lanes: level3Lanes, puzzles: level3Puzzles, durationSeconds: 90, alignmentTolerance: 1.5, patterns: [] },
-      4: { lanes: level3Lanes, puzzles: level4Puzzles, durationSeconds: 105, alignmentTolerance: 0.5, patterns: level4Patterns }
+      4: { lanes: level3Lanes, puzzles: level4Puzzles, durationSeconds: 105, alignmentTolerance: 0.5, patterns: level4Patterns },
+      5: { lanes: level5Lanes, puzzles: level5Puzzles, durationSeconds: 120, alignmentTolerance: 0.4, patterns: level4Patterns }
     };
     let currentChallengeLevel = 1;
     let spectroscopeLanes = challengeLevels[1].lanes;
@@ -1118,6 +1142,8 @@
     let overlapResolvedPatternId = null;
     const elementalLockChain = ["Calcium", "Magnesium", "Sodium"];
     let elementalLockChainIndex = 0;
+    const laboratoryMachineChain = ["Machine A", "Machine B", "Machine C"];
+    let laboratoryMachineIndex = 0;
     let lastRouteSeconds = -1;
     let comboStreak = 0;
     let bestCombo = 0;
@@ -1129,6 +1155,7 @@
     let challengeEnded = false;
     let level3Unlocked = false;
     let level4Unlocked = false;
+    let level5Unlocked = false;
     let remainingSeconds = challengeDurationSeconds;
     let countdownDeadline = 0;
     let countdownInterval = null;
@@ -1137,13 +1164,16 @@
     try {
       level3Unlocked = window.localStorage.getItem(level3UnlockStorageKey) === "true";
       level4Unlocked = window.localStorage.getItem(level4UnlockStorageKey) === "true";
+      level5Unlocked = window.localStorage.getItem(level5UnlockStorageKey) === "true";
     } catch (error) {
       console.error("Unable to load saved level unlock status.", error);
     }
     level3UnlockBadge.hidden = !level3Unlocked;
     level4UnlockBadge.hidden = !level4Unlocked;
+    level5UnlockBadge.hidden = !level5Unlocked;
     startLevel3Button.hidden = !level3Unlocked;
     startLevel4Button.hidden = !level4Unlocked;
+    startLevel5Button.hidden = !level5Unlocked;
 
     absorptionLines.forEach((line, index) => {
       line.marks.forEach((wavelength) => {
@@ -1332,7 +1362,7 @@
     }
 
     function renderOverlapResolver(forceReset = false) {
-      if (currentChallengeLevel !== 4) {
+      if (currentChallengeLevel !== 4 && currentChallengeLevel !== 5) {
         overlapResolver.hidden = true;
         return;
       }
@@ -1383,7 +1413,10 @@
 
     function configureChallengeLevel(levelNumber) {
       const config = challengeLevels[levelNumber];
-      if (!config || (levelNumber === 3 && !level3Unlocked) || (levelNumber === 4 && !level4Unlocked)) return false;
+      if (!config ||
+        (levelNumber === 3 && !level3Unlocked) ||
+        (levelNumber === 4 && !level4Unlocked) ||
+        (levelNumber === 5 && !level5Unlocked)) return false;
       currentChallengeLevel = levelNumber;
       spectroscopeLanes = config.lanes;
       challengePuzzles = config.puzzles;
@@ -1401,16 +1434,20 @@
         ? `Level 1 · ${challengeLockTarget} locks`
         : currentChallengeLevel === 3
           ? `Level 3 · Three lanes · ${challengeLockTarget} locks`
-          : `Level 4 · Four spectral signatures · ${challengeLockTarget} locks`;
+          : currentChallengeLevel === 4
+            ? `Level 4 · Four spectral signatures · ${challengeLockTarget} locks`
+            : `Level 5 · Multi-machine laboratory · ${challengeLockTarget} locks`;
       challengeLockCountOutput.textContent = `0/${challengeLockTarget} opened`;
       laneChallenge.hidden = currentChallengeLevel !== 1;
       spectralPatternsPanel.hidden = spectralPatterns.length === 0;
       overlapResolver.hidden = true;
-      elementLockChain.hidden = currentChallengeLevel !== 4;
+      elementLockChain.hidden = currentChallengeLevel !== 4 && currentChallengeLevel !== 5;
       overlapSeparated = false;
       overlapResolvedPatternId = null;
       elementalLockChainIndex = 0;
-      advancedAlignmentHint.hidden = currentChallengeLevel !== 4;
+      laboratoryMachineIndex = 0;
+      laboratoryMachineIndex = 0;
+      advancedAlignmentHint.hidden = currentChallengeLevel !== 4 && currentChallengeLevel !== 5;
       renderLaneButtons();
       renderChallengeLocks();
       renderSpectralPatterns();
@@ -1499,7 +1536,7 @@
       elementButtons.forEach((button) => {
         const inLane = lane.elements.includes(button.dataset.element);
           const puzzle = nextChallengePuzzle();
-          const compositeNeedsResolution = currentChallengeLevel === 4 &&
+          const compositeNeedsResolution = (currentChallengeLevel === 4 || currentChallengeLevel === 5) &&
             puzzle !== null &&
             (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
           const overlapReady = !compositeNeedsResolution || overlapSeparated;
@@ -1608,6 +1645,30 @@
     }
 
     function refreshElementLockChain() {
+      if (currentChallengeLevel === 5) {
+        const machineNames = ["Machine A · Calibrator", "Machine B · Resolver", "Machine C · Analyzer"];
+        elementLockChain.querySelector("#element-lock-chain-title").textContent = "Sequential laboratory machines";
+        elementLockChainItems.forEach((item, index) => {
+          const isOpen = index < laboratoryMachineIndex;
+          const isCurrent = index === laboratoryMachineIndex;
+          item.dataset.chainElement = machineNames[index];
+          item.querySelector("span").textContent = `Machine ${index + 1}`;
+          item.querySelector("strong").textContent = machineNames[index].replace(/^Machine [ABC] · /, "");
+          item.classList.toggle("is-open", isOpen);
+          item.classList.toggle("is-current", isCurrent);
+          item.setAttribute("aria-label", `${machineNames[index]}, machine lock ${index + 1}, ${isOpen ? "unlocked" : isCurrent ? "current" : "waiting"}`);
+        });
+        elementLockChainState.textContent = `${laboratoryMachineIndex}/3 unlocked`;
+        elementLockChainState.setAttribute("aria-label", `${laboratoryMachineIndex} of 3 laboratory machines unlocked`);
+        return;
+      }
+      elementLockChain.querySelector("#element-lock-chain-title").textContent = "Connected elemental locks";
+      const elementalNames = ["Calcium", "Magnesium", "Sodium"];
+      elementLockChainItems.forEach((item, index) => {
+        item.dataset.chainElement = elementalNames[index];
+        item.querySelector("span").textContent = `Lock ${index + 1}`;
+        item.querySelector("strong").textContent = elementalNames[index];
+      });
       elementLockChainItems.forEach((item, index) => {
         const isOpen = index < elementalLockChainIndex;
         const isCurrent = currentChallengeLevel === 4 && index === elementalLockChainIndex;
@@ -1677,7 +1738,8 @@
       const pressure = timerStarted
         ? Math.max(highestPressure, Math.min(100, Math.max(0,
           ((timeBudget - secondsLeft) / timeBudget) * 100 *
-          (currentChallengeLevel === 4 ? level4PressureMultiplier : 1))))
+          (currentChallengeLevel === 5 ? level5PressureMultiplier :
+           currentChallengeLevel === 4 ? level4PressureMultiplier : 1))))
         : 0;
       highestPressure = pressure;
       const pressurePercent = Math.round(pressure);
@@ -1715,10 +1777,16 @@
       challengeEnded = true;
       const unlockedLevel3Now = completed && currentChallengeLevel === 1;
       const unlockedLevel4Now = completed && currentChallengeLevel === 3;
+      const unlockedLevel5Now = completed && currentChallengeLevel === 4;
       level3UnlockBanner.hidden = !unlockedLevel3Now;
       level4UnlockBanner.hidden = !unlockedLevel4Now;
-      startNextLevelButton.hidden = !(unlockedLevel3Now || unlockedLevel4Now);
-      startNextLevelButton.textContent = unlockedLevel4Now ? "Start Level 4 · Spectral patterns" : "Start Level 3 · Three-lane challenge";
+      level5UnlockBanner.hidden = !unlockedLevel5Now;
+      startNextLevelButton.hidden = !(unlockedLevel3Now || unlockedLevel4Now || unlockedLevel5Now);
+      startNextLevelButton.textContent = unlockedLevel5Now
+        ? "Start Level 5 · Laboratory sequence"
+        : unlockedLevel4Now
+          ? "Start Level 4 · Spectral patterns"
+          : "Start Level 3 · Three-lane challenge";
       if (unlockedLevel3Now) {
         level3Unlocked = true;
         level3UnlockBadge.hidden = false;
@@ -1736,6 +1804,15 @@
           window.localStorage.setItem(level4UnlockStorageKey, "true");
         } catch (error) {
           console.error("Unable to save Level 4 unlock status.", error);
+        }
+      } else if (unlockedLevel5Now) {
+        level5Unlocked = true;
+        level5UnlockBadge.hidden = false;
+        startLevel5Button.hidden = false;
+        try {
+          window.localStorage.setItem(level5UnlockStorageKey, "true");
+        } catch (error) {
+          console.error("Unable to save Level 5 unlock status.", error);
         }
       }
       if (countdownInterval !== null) {
@@ -1787,6 +1864,8 @@
       countdownDeadline = Date.now() + remainingSeconds * 1000;
       challengeTimerHint.textContent = currentChallengeLevel === 4
         ? `Timer running. Assemble four multi-line signatures across eight locks. Keep alignment within ±${alignmentTolerance.toFixed(1)}°. Level 4 routes close for ${level4RouteBlockSeconds}s; every ${level4ComboLength}-match combo earns ${level4ComboPoints} points and ${level4ComboTimeRewardSeconds}s; pressure cycles 35% faster.`
+        : currentChallengeLevel === 5
+          ? `Laboratory running. Unlock Machine A, Machine B, then Machine C. Keep alignment within ±${alignmentTolerance.toFixed(1)}°, routes close for 2s, and pressure cycles 50% faster.`
         : `Timer running. Select an open lane for each puzzle; routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds while pressure keeps rising. Earn 10 points for each second left at completion.`;
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
@@ -1833,9 +1912,13 @@
       spectrumProgress.textContent = `0 of ${absorptionLines.length} absorption features identified.`;
       comboReward.textContent = currentChallengeLevel === 4
         ? `Match ${level4ComboLength} unique lines in a row for +${level4ComboPoints} points and +${level4ComboTimeRewardSeconds}s; complete an element lock for +250.`
+        : currentChallengeLevel === 5
+          ? "Match 3 unique lines in a row for +200 points; complete each laboratory machine for 100 bonus points."
         : "Match 3 unique lines in a row for +200 points; complete an element lock for +250.";
       challengeTimerHint.textContent = currentChallengeLevel === 4
         ? `Align within ±${alignmentTolerance.toFixed(1)}° to reveal the lines. Resolve composite bands, link Calcium → Magnesium → Sodium, and maintain 4-match combos. Routes close for ${level4RouteBlockSeconds}s; pressure cycles 35% faster.`
+        : currentChallengeLevel === 5
+          ? `Align within ±${alignmentTolerance.toFixed(1)}° to reveal the lines. Unlock Machine A, resolve its calibrations, then transfer to Machine B and Machine C in sequence. Routes close for 2s; pressure cycles 50% faster.`
         : `Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.`;
       renderCountdown();
       refreshElementLocks();
@@ -1845,6 +1928,7 @@
       levelResult.hidden = true;
       level3UnlockBanner.hidden = true;
       level4UnlockBanner.hidden = true;
+      level5UnlockBanner.hidden = true;
       startNextLevelButton.hidden = true;
       levelResult.classList.remove("is-failed");
       dialog.setAttribute("aria-labelledby", "expedition-title");
@@ -1877,7 +1961,7 @@
         return;
       }
       const puzzle = nextChallengePuzzle();
-      const isCompositePuzzle = currentChallengeLevel === 4 &&
+      const isCompositePuzzle = (currentChallengeLevel === 4 || currentChallengeLevel === 5) &&
         puzzle !== null &&
         (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
       if (isCompositePuzzle && !overlapSeparated) {
@@ -1914,7 +1998,7 @@
       const expectedLane = nextChallengeLane();
       const puzzle = nextChallengePuzzle();
       if (expectedLane === null || puzzle === null || !laneSelected || isLaneBlocked(activeLaneId) || activeLaneId !== expectedLane.id || !activeLane().elements.includes(line.element)) return;
-      const isCompositePuzzle = currentChallengeLevel === 4 &&
+      const isCompositePuzzle = (currentChallengeLevel === 4 || currentChallengeLevel === 5) &&
         (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
       if (isCompositePuzzle && !overlapSeparated) {
         lineDetail.classList.add("is-error");
@@ -1957,7 +2041,8 @@
 
       identifiedLines.add(selectedLineIndex);
       blockedLaneId = activeLaneId;
-      const routeBlockSeconds = currentChallengeLevel === 4 ? level4RouteBlockSeconds : laneRouteBlockDurationSeconds;
+      const routeBlockSeconds = currentChallengeLevel === 5 ? 2 :
+        currentChallengeLevel === 4 ? level4RouteBlockSeconds : laneRouteBlockDurationSeconds;
       routeBlockedUntil = Date.now() + routeBlockSeconds * 1000;
       lastRouteSeconds = routeBlockSeconds;
       laneSelected = false;
@@ -1995,6 +2080,17 @@
         }
       }
       refreshElementLocks();
+      if (currentChallengeLevel === 5) {
+        const machineSequence = ["machine-a", "machine-b", "machine-c"];
+        const activeMachineIndex = machineSequence.indexOf(activeLaneId);
+        const activeMachine = spectroscopeLanes[activeMachineIndex];
+        if (activeMachineIndex === laboratoryMachineIndex &&
+          laneMatchCount(activeMachine) >= activeMachine.requiredMatches) {
+          laboratoryMachineIndex += 1;
+          fieldScore += 100;
+          rewards.push(`machine ${laboratoryMachineIndex}/3 unlocked`);
+        }
+      }
       refreshElementLockChain();
       lineDetail.classList.remove("is-error");
       lineDetail.classList.add("is-success");
@@ -2087,7 +2183,12 @@
     startButton.addEventListener("click", () => launchChallenge(1));
     startLevel3Button.addEventListener("click", () => launchChallenge(3));
     startLevel4Button.addEventListener("click", () => launchChallenge(4));
-    startNextLevelButton.addEventListener("click", () => launchChallenge(currentChallengeLevel === 1 ? 3 : 4));
+    startLevel5Button.addEventListener("click", () => launchChallenge(5));
+    startNextLevelButton.addEventListener("click", () => launchChallenge(
+      currentChallengeLevel === 1 ? 3 :
+      currentChallengeLevel === 3 ? 4 :
+      5
+    ));
 
     closeButton.addEventListener("click", () => dialog.close());
     retryChallengeButton.addEventListener("click", resetChallenge);
@@ -2097,7 +2198,13 @@
       if (button) switchLane(button.dataset.laneButton);
     });
     dialog.addEventListener("close", () => {
-      (currentChallengeLevel === 4 ? startLevel4Button : currentChallengeLevel === 3 ? startLevel3Button : startButton).focus();
+      (currentChallengeLevel === 5
+        ? startLevel5Button
+        : currentChallengeLevel === 4
+          ? startLevel4Button
+          : currentChallengeLevel === 3
+            ? startLevel3Button
+            : startButton).focus();
     });
     slider.addEventListener("input", () => setRotation(Number(slider.value)));
     document.querySelector("#rotate-left").addEventListener("click", () => setRotation(rotation - 1));
