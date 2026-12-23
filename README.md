@@ -74,6 +74,10 @@ Completing Level 4 unlocks Level 5, the multi-machine laboratory challenge.
 Level 5 requires the calibrator, resolver, and analyzer to be unlocked in
 sequence. It uses eight exact spectral puzzles, composite band separation,
 2-second route blocks, ±0.4-degree alignment, and pressure cycles 50% faster.
+Completing Level 5 unlocks Level 6 and the master spectroscope. The master
+deck adds elemental target, dispersion, and gain controls; Level 6 also uses
+±0.3-degree alignment, a 135-second run, and eight targets across three master
+lanes.
 
 Level 4 is the accelerated advanced challenge: Lane C routes close after 3
 seconds instead of 5, geyser pressure rises 35% faster, and a 4-match combo

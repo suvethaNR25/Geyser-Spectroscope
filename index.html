@@ -496,6 +496,17 @@
     .overlap-status { min-height: 15px; margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
     .overlap-status.is-resolved { color: var(--green-dark); font-weight: 800; }
     .overlap-status.is-error { color: #a64f37; font-weight: 800; }
+    .master-control-deck { margin: 0 0 12px; padding: 11px 12px; border: 1px solid #aeb99e; border-radius: 4px; background: #edf1e7; }
+    .master-control-deck[hidden] { display: none !important; }
+    .master-control-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .master-control-heading strong { color: var(--green-dark); font: 400 14px/1.2 var(--serif); }
+    .master-control-heading output { color: var(--rust); font-size: 9px; font-weight: 800; }
+    .master-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .master-control { display: grid; gap: 5px; padding: 7px; border: 1px solid #d2d7c8; border-radius: 3px; background: #fffdf7; }
+    .master-control label { color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+    .master-control output { color: var(--green-dark); font-size: 10px; font-weight: 800; }
+    .master-control input { width: 100%; accent-color: var(--green); }
+    .master-target-status { min-height: 15px; margin: 8px 0 0; color: var(--green-dark); font-size: 9px; line-height: 1.5; }
     .element-lock-chain { margin: 0 0 12px; padding: 11px 12px; border: 1px solid #d7cdb9; border-radius: 4px; background: #fffdf7; }
     .element-lock-chain[hidden] { display: none !important; }
     .element-lock-chain-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -611,6 +622,7 @@
           <p class="level-unlock-badge" id="level3-unlock-badge" hidden><span>UNLOCKED</span> Level 3</p>
           <p class="level-unlock-badge" id="level4-unlock-badge" hidden><span>UNLOCKED</span> Level 4</p>
           <p class="level-unlock-badge" id="level5-unlock-badge" hidden><span>UNLOCKED</span> Level 5</p>
+          <p class="level-unlock-badge" id="level6-unlock-badge" hidden><span>UNLOCKED</span> Level 6</p>
           <button class="start-button" id="start-button" type="button">
             <span>Start expedition</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -620,6 +632,7 @@
           <button class="start-button" id="start-level3-button" type="button" hidden>Start Level 3 · Three-lane challenge</button>
           <button class="start-button" id="start-level4-button" type="button" hidden>Start Level 4 · Spectral patterns</button>
           <button class="start-button" id="start-level5-button" type="button" hidden>Start Level 5 · Laboratory sequence</button>
+          <button class="start-button" id="start-level6-button" type="button" hidden>Start Level 6 · Master spectroscope</button>
         </div>
 
         <div class="hero-art">
@@ -725,6 +738,7 @@
         <p class="level3-unlock-banner" id="level3-unlock-banner" hidden role="status">Level 3 unlocked! Your progress has been saved for the next expedition.</p>
         <p class="level3-unlock-banner" id="level4-unlock-banner" hidden role="status">Level 4 unlocked! Your progress has been saved for the next expedition.</p>
         <p class="level3-unlock-banner" id="level5-unlock-banner" hidden role="status">Level 5 unlocked! The multi-machine laboratory is now available.</p>
+        <p class="level3-unlock-banner" id="level6-unlock-banner" hidden role="status">Level 6 unlocked! The master spectroscope is now available.</p>
         <div class="level-result-actions">
           <button class="start-button" id="retry-challenge" type="button">Play Level 1 again</button>
           <button class="start-button" id="start-next-level" type="button" hidden>Start Level 3</button>
@@ -806,7 +820,7 @@
         <strong id="alignment-label">Not aligned</strong>
         <span id="alignment-message">Rotate the scope to bring its crosshair onto the steam source.</span>
       </div>
-      <p class="control-hint advanced-alignment-hint" id="advanced-alignment-hint" hidden>Advanced precision lock: align within ±0.5° (±0.4° in Level 5). Use the 0.1° nudge buttons or Alt + ← / → for fine adjustment.</p>
+      <p class="control-hint advanced-alignment-hint" id="advanced-alignment-hint" hidden>Advanced precision lock: align within ±0.5° (±0.4° in Level 5 or ±0.3° in Level 6). Use the 0.1° nudge buttons or Alt + ← / → for fine adjustment.</p>
       <section class="spectrum-lab is-locked" id="spectrum-lab" aria-labelledby="spectrum-title">
         <h3 id="spectrum-title">Read the absorption spectrum</h3>
         <p class="spectrum-intro" id="spectrum-guidance">Align the spectroscope to capture light and reveal the spectrum.</p>
@@ -894,6 +908,30 @@
               </li>
             </ol>
           </section>
+          <section class="master-control-deck" id="master-control-deck" aria-labelledby="master-control-title" hidden>
+            <div class="master-control-heading">
+              <strong id="master-control-title">Master spectroscope controls</strong>
+              <output id="master-control-state">System uncalibrated</output>
+            </div>
+            <div class="master-controls">
+              <div class="master-control">
+                <label for="master-target-slider">Element target</label>
+                <output id="master-target-output">Calcium</output>
+                <input id="master-target-slider" type="range" min="0" max="3" step="1" value="0" aria-label="Element target">
+              </div>
+              <div class="master-control">
+                <label for="master-dispersion-slider">Dispersion</label>
+                <output id="master-dispersion-output">1.0×</output>
+                <input id="master-dispersion-slider" type="range" min="0.7" max="1.4" step="0.1" value="1.0" aria-label="Spectral dispersion multiplier">
+              </div>
+              <div class="master-control">
+                <label for="master-gain-slider">Instrument gain</label>
+                <output id="master-gain-output">70%</output>
+                <input id="master-gain-slider" type="range" min="50" max="100" step="5" value="70" aria-label="Master spectroscope gain">
+              </div>
+            </div>
+            <p class="master-target-status" id="master-target-status" role="status" aria-live="polite">Target Calcium · dispersion 1.0× · gain 70%.</p>
+          </section>
           <ol class="challenge-lock-track" id="challenge-lock-track" aria-label="Challenge locks"></ol>
           <p class="challenge-timer-hint" id="challenge-timer-hint">Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds 5 seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.</p>
         </div>
@@ -952,9 +990,12 @@
     const level4UnlockBanner = document.querySelector("#level4-unlock-banner");
     const level5UnlockBadge = document.querySelector("#level5-unlock-badge");
     const level5UnlockBanner = document.querySelector("#level5-unlock-banner");
+    const level6UnlockBadge = document.querySelector("#level6-unlock-badge");
+    const level6UnlockBanner = document.querySelector("#level6-unlock-banner");
     const startLevel3Button = document.querySelector("#start-level3-button");
     const startLevel4Button = document.querySelector("#start-level4-button");
     const startLevel5Button = document.querySelector("#start-level5-button");
+    const startLevel6Button = document.querySelector("#start-level6-button");
     const startNextLevelButton = document.querySelector("#start-next-level");
     const resultScore = document.querySelector("#result-score");
     const resultCombo = document.querySelector("#result-combo");
@@ -989,6 +1030,15 @@
     const overlapNotches = document.querySelector("#overlap-notches");
     const overlapLockButton = document.querySelector("#overlap-lock-button");
     const overlapStatus = document.querySelector("#overlap-status");
+    const masterControlDeck = document.querySelector("#master-control-deck");
+    const masterControlState = document.querySelector("#master-control-state");
+    const masterTargetSlider = document.querySelector("#master-target-slider");
+    const masterTargetOutput = document.querySelector("#master-target-output");
+    const masterDispersionSlider = document.querySelector("#master-dispersion-slider");
+    const masterDispersionOutput = document.querySelector("#master-dispersion-output");
+    const masterGainSlider = document.querySelector("#master-gain-slider");
+    const masterGainOutput = document.querySelector("#master-gain-output");
+    const masterTargetStatus = document.querySelector("#master-target-status");
     const elementLockChain = document.querySelector("#element-lock-chain");
     const elementLockChainState = document.querySelector("#element-lock-chain-state");
     const elementLockChainItems = Array.from(document.querySelectorAll("[data-chain-element]"));
@@ -1024,6 +1074,7 @@
     const level3UnlockStorageKey = "geyser-spectroscope-level-3-unlocked";
     const level4UnlockStorageKey = "geyser-spectroscope-level-4-unlocked";
     const level5UnlockStorageKey = "geyser-spectroscope-level-5-unlocked";
+    const level6UnlockStorageKey = "geyser-spectroscope-level-6-unlocked";
     const elementButtons = Array.from(document.querySelectorAll(".element-choice"));
     const source = { x: 600, y: 158 };
     const pivot = { x: 250, y: 315 };
@@ -1040,6 +1091,7 @@
     const level4ComboTimeRewardSeconds = 3;
     const level4PressureMultiplier = 1.35;
     const level5PressureMultiplier = 1.5;
+    const level6PressureMultiplier = 1.7;
     const level1Lanes = [
       { id: "lane-a", name: "Lane A", elements: ["Calcium", "Magnesium"], requiredMatches: 3 },
       { id: "lane-b", name: "Lane B", elements: ["Hydrogen", "Sodium"], requiredMatches: 3 }
@@ -1098,11 +1150,27 @@
       { laneId: "machine-c", element: "Hydrogen", lineIndex: 3, title: "Analyzer · H-gamma", clue: "Send Hydrogen H-gamma through the analyzer." },
       { laneId: "machine-c", element: "Calcium", lineIndex: 1, title: "Analyzer · Calcium H", clue: "Complete the analyzer's calcium calibration." }
     ];
+    const level6Lanes = [
+      { id: "master-a", name: "Master A · Violet", elements: ["Calcium", "Hydrogen"], requiredMatches: 3 },
+      { id: "master-b", name: "Master B · Visible", elements: ["Magnesium", "Sodium", "Hydrogen"], requiredMatches: 3 },
+      { id: "master-c", name: "Master C · Full spectrum", elements: ["Calcium", "Hydrogen", "Magnesium", "Sodium"], requiredMatches: 2 }
+    ];
+    const level6Puzzles = [
+      { laneId: "master-a", element: "Calcium", lineIndex: 0, title: "Master · Calcium K", clue: "Tune the master target to Calcium K." },
+      { laneId: "master-a", element: "Hydrogen", lineIndex: 2, title: "Master · H-delta", clue: "Calibrate the violet target with H-delta." },
+      { laneId: "master-b", element: "Magnesium", lineIndex: 5, patternId: "magnesium-triplet", title: "Master · Magnesium", clue: "Resolve the Magnesium b triplet with instrument gain." },
+      { laneId: "master-b", element: "Sodium", lineIndex: 6, patternId: "sodium-doublet", title: "Master · Sodium", clue: "Resolve the Sodium D doublet at full dispersion." },
+      { laneId: "master-c", element: "Hydrogen", lineIndex: 3, title: "Master · H-gamma", clue: "Shift the full-spectrum target to H-gamma." },
+      { laneId: "master-c", element: "Calcium", lineIndex: 1, title: "Master · Calcium H", clue: "Confirm the neighboring Calcium H line." },
+      { laneId: "master-a", element: "Hydrogen", lineIndex: 4, title: "Master · H-beta", clue: "Complete the violet Master A sweep." },
+      { laneId: "master-b", element: "Hydrogen", lineIndex: 7, title: "Master · H-alpha", clue: "Finish the visible target with H-alpha." }
+    ];
     const challengeLevels = {
       1: { lanes: level1Lanes, puzzles: level1Puzzles, durationSeconds: 90, alignmentTolerance: 1.5, patterns: [] },
       3: { lanes: level3Lanes, puzzles: level3Puzzles, durationSeconds: 90, alignmentTolerance: 1.5, patterns: [] },
       4: { lanes: level3Lanes, puzzles: level4Puzzles, durationSeconds: 105, alignmentTolerance: 0.5, patterns: level4Patterns },
-      5: { lanes: level5Lanes, puzzles: level5Puzzles, durationSeconds: 120, alignmentTolerance: 0.4, patterns: level4Patterns }
+      5: { lanes: level5Lanes, puzzles: level5Puzzles, durationSeconds: 120, alignmentTolerance: 0.4, patterns: level4Patterns },
+      6: { lanes: level6Lanes, puzzles: level6Puzzles, durationSeconds: 135, alignmentTolerance: 0.3, patterns: level4Patterns }
     };
     let currentChallengeLevel = 1;
     let spectroscopeLanes = challengeLevels[1].lanes;
@@ -1156,6 +1224,7 @@
     let level3Unlocked = false;
     let level4Unlocked = false;
     let level5Unlocked = false;
+    let level6Unlocked = false;
     let remainingSeconds = challengeDurationSeconds;
     let countdownDeadline = 0;
     let countdownInterval = null;
@@ -1165,15 +1234,18 @@
       level3Unlocked = window.localStorage.getItem(level3UnlockStorageKey) === "true";
       level4Unlocked = window.localStorage.getItem(level4UnlockStorageKey) === "true";
       level5Unlocked = window.localStorage.getItem(level5UnlockStorageKey) === "true";
+      level6Unlocked = window.localStorage.getItem(level6UnlockStorageKey) === "true";
     } catch (error) {
       console.error("Unable to load saved level unlock status.", error);
     }
     level3UnlockBadge.hidden = !level3Unlocked;
     level4UnlockBadge.hidden = !level4Unlocked;
     level5UnlockBadge.hidden = !level5Unlocked;
+    level6UnlockBadge.hidden = !level6Unlocked;
     startLevel3Button.hidden = !level3Unlocked;
     startLevel4Button.hidden = !level4Unlocked;
     startLevel5Button.hidden = !level5Unlocked;
+    startLevel6Button.hidden = !level6Unlocked;
 
     absorptionLines.forEach((line, index) => {
       line.marks.forEach((wavelength) => {
@@ -1362,7 +1434,7 @@
     }
 
     function renderOverlapResolver(forceReset = false) {
-      if (currentChallengeLevel !== 4 && currentChallengeLevel !== 5) {
+      if (currentChallengeLevel !== 4 && currentChallengeLevel !== 5 && currentChallengeLevel !== 6) {
         overlapResolver.hidden = true;
         return;
       }
@@ -1416,7 +1488,8 @@
       if (!config ||
         (levelNumber === 3 && !level3Unlocked) ||
         (levelNumber === 4 && !level4Unlocked) ||
-        (levelNumber === 5 && !level5Unlocked)) return false;
+        (levelNumber === 5 && !level5Unlocked) ||
+        (levelNumber === 6 && !level6Unlocked)) return false;
       currentChallengeLevel = levelNumber;
       spectroscopeLanes = config.lanes;
       challengePuzzles = config.puzzles;
@@ -1436,7 +1509,9 @@
           ? `Level 3 · Three lanes · ${challengeLockTarget} locks`
           : currentChallengeLevel === 4
             ? `Level 4 · Four spectral signatures · ${challengeLockTarget} locks`
-            : `Level 5 · Multi-machine laboratory · ${challengeLockTarget} locks`;
+            : currentChallengeLevel === 5
+              ? `Level 5 · Multi-machine laboratory · ${challengeLockTarget} locks`
+              : `Level 6 · Master spectroscope · ${challengeLockTarget} locks`;
       challengeLockCountOutput.textContent = `0/${challengeLockTarget} opened`;
       laneChallenge.hidden = currentChallengeLevel !== 1;
       spectralPatternsPanel.hidden = spectralPatterns.length === 0;
@@ -1446,8 +1521,17 @@
       overlapResolvedPatternId = null;
       elementalLockChainIndex = 0;
       laboratoryMachineIndex = 0;
+      masterTargetSlider.value = "0";
+      masterDispersionSlider.value = "1.0";
+      masterGainSlider.value = "70";
+      masterTargetOutput.textContent = "Calcium";
+      masterDispersionOutput.textContent = "1.0×";
+      masterGainOutput.textContent = "70%";
+      masterControlState.textContent = "System uncalibrated";
+      masterTargetStatus.textContent = "Target Calcium · dispersion 1.0× · gain 70%.";
       laboratoryMachineIndex = 0;
-      advancedAlignmentHint.hidden = currentChallengeLevel !== 4 && currentChallengeLevel !== 5;
+      masterControlDeck.hidden = currentChallengeLevel !== 6;
+      advancedAlignmentHint.hidden = currentChallengeLevel !== 4 && currentChallengeLevel !== 5 && currentChallengeLevel !== 6;
       renderLaneButtons();
       renderChallengeLocks();
       renderSpectralPatterns();
@@ -1536,7 +1620,7 @@
       elementButtons.forEach((button) => {
         const inLane = lane.elements.includes(button.dataset.element);
           const puzzle = nextChallengePuzzle();
-          const compositeNeedsResolution = (currentChallengeLevel === 4 || currentChallengeLevel === 5) &&
+          const compositeNeedsResolution = (currentChallengeLevel === 4 || currentChallengeLevel === 5 || currentChallengeLevel === 6) &&
             puzzle !== null &&
             (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
           const overlapReady = !compositeNeedsResolution || overlapSeparated;
@@ -1571,6 +1655,7 @@
         laneTurnGuidance.textContent = `${nextLane.name} is next for Puzzle ${identifiedLines.size + 1}. Switch lanes to match a ${puzzle.element} feature.`;
       }
       renderOverlapResolver();
+      refreshMasterControls();
       laneButtons.forEach((button) => {
         const buttonLane = spectroscopeLanes.find((candidate) => candidate.id === button.dataset.laneButton);
         const buttonMatched = laneMatchCount(buttonLane);
@@ -1642,6 +1727,24 @@
       const first = line.marks[0].toFixed(1);
       const last = line.marks[line.marks.length - 1].toFixed(1);
       return first === last ? `${first} nm` : `${first}-${last} nm`;
+    }
+
+    function refreshMasterControls() {
+      if (currentChallengeLevel !== 6) return;
+      const masterElements = ["Calcium", "Hydrogen", "Magnesium", "Sodium"];
+      const target = masterElements[Number(masterTargetSlider.value)];
+      const dispersion = Number(masterDispersionSlider.value);
+      const gain = Number(masterGainSlider.value);
+      const puzzle = nextChallengePuzzle();
+      const targetReady = puzzle !== null && target === puzzle.element;
+      const calibrated = targetReady && dispersion >= 1.0 && gain >= 70;
+      masterTargetOutput.textContent = target;
+      masterDispersionOutput.textContent = `${dispersion.toFixed(1)}×`;
+      masterGainOutput.textContent = `${gain}%`;
+      masterControlState.textContent = calibrated ? "System calibrated" : "System uncalibrated";
+      masterTargetStatus.textContent = calibrated
+        ? `Calibrated: ${target} target locked · dispersion ${dispersion.toFixed(1)}× · gain ${gain}%.`
+        : `Set target ${puzzle ? puzzle.element : "—"}, dispersion to 1.0× or greater, and gain to 70% or greater.`;
     }
 
     function refreshElementLockChain() {
@@ -1738,7 +1841,8 @@
       const pressure = timerStarted
         ? Math.max(highestPressure, Math.min(100, Math.max(0,
           ((timeBudget - secondsLeft) / timeBudget) * 100 *
-          (currentChallengeLevel === 5 ? level5PressureMultiplier :
+          (currentChallengeLevel === 6 ? level6PressureMultiplier :
+           currentChallengeLevel === 5 ? level5PressureMultiplier :
            currentChallengeLevel === 4 ? level4PressureMultiplier : 1))))
         : 0;
       highestPressure = pressure;
@@ -1778,11 +1882,15 @@
       const unlockedLevel3Now = completed && currentChallengeLevel === 1;
       const unlockedLevel4Now = completed && currentChallengeLevel === 3;
       const unlockedLevel5Now = completed && currentChallengeLevel === 4;
+      const unlockedLevel6Now = completed && currentChallengeLevel === 5;
       level3UnlockBanner.hidden = !unlockedLevel3Now;
       level4UnlockBanner.hidden = !unlockedLevel4Now;
       level5UnlockBanner.hidden = !unlockedLevel5Now;
-      startNextLevelButton.hidden = !(unlockedLevel3Now || unlockedLevel4Now || unlockedLevel5Now);
-      startNextLevelButton.textContent = unlockedLevel5Now
+      level6UnlockBanner.hidden = !unlockedLevel6Now;
+      startNextLevelButton.hidden = !(unlockedLevel3Now || unlockedLevel4Now || unlockedLevel5Now || unlockedLevel6Now);
+      startNextLevelButton.textContent = unlockedLevel6Now
+        ? "Start Level 6 · Master spectroscope"
+        : unlockedLevel5Now
         ? "Start Level 5 · Laboratory sequence"
         : unlockedLevel4Now
           ? "Start Level 4 · Spectral patterns"
@@ -1813,6 +1921,15 @@
           window.localStorage.setItem(level5UnlockStorageKey, "true");
         } catch (error) {
           console.error("Unable to save Level 5 unlock status.", error);
+        }
+      } else if (unlockedLevel6Now) {
+        level6Unlocked = true;
+        level6UnlockBadge.hidden = false;
+        startLevel6Button.hidden = false;
+        try {
+          window.localStorage.setItem(level6UnlockStorageKey, "true");
+        } catch (error) {
+          console.error("Unable to save Level 6 unlock status.", error);
         }
       }
       if (countdownInterval !== null) {
@@ -1866,6 +1983,8 @@
         ? `Timer running. Assemble four multi-line signatures across eight locks. Keep alignment within ±${alignmentTolerance.toFixed(1)}°. Level 4 routes close for ${level4RouteBlockSeconds}s; every ${level4ComboLength}-match combo earns ${level4ComboPoints} points and ${level4ComboTimeRewardSeconds}s; pressure cycles 35% faster.`
         : currentChallengeLevel === 5
           ? `Laboratory running. Unlock Machine A, Machine B, then Machine C. Keep alignment within ±${alignmentTolerance.toFixed(1)}°, routes close for 2s, and pressure cycles 50% faster.`
+          : currentChallengeLevel === 6
+            ? `Master run: calibrate the elemental target, dispersion, and gain before each identification. Alignment tolerance is ±${alignmentTolerance.toFixed(1)}°.`
         : `Timer running. Select an open lane for each puzzle; routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds while pressure keeps rising. Earn 10 points for each second left at completion.`;
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
@@ -1919,6 +2038,8 @@
         ? `Align within ±${alignmentTolerance.toFixed(1)}° to reveal the lines. Resolve composite bands, link Calcium → Magnesium → Sodium, and maintain 4-match combos. Routes close for ${level4RouteBlockSeconds}s; pressure cycles 35% faster.`
         : currentChallengeLevel === 5
           ? `Align within ±${alignmentTolerance.toFixed(1)}° to reveal the lines. Unlock Machine A, resolve its calibrations, then transfer to Machine B and Machine C in sequence. Routes close for 2s; pressure cycles 50% faster.`
+          : currentChallengeLevel === 6
+            ? `Align within ±${alignmentTolerance.toFixed(1)}°. Set the elemental target, dispersion 1.0× or greater, and gain 70% or greater before each identification.`
         : `Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.`;
       renderCountdown();
       refreshElementLocks();
@@ -1929,6 +2050,7 @@
       level3UnlockBanner.hidden = true;
       level4UnlockBanner.hidden = true;
       level5UnlockBanner.hidden = true;
+      level6UnlockBanner.hidden = true;
       startNextLevelButton.hidden = true;
       levelResult.classList.remove("is-failed");
       dialog.setAttribute("aria-labelledby", "expedition-title");
@@ -1961,7 +2083,7 @@
         return;
       }
       const puzzle = nextChallengePuzzle();
-      const isCompositePuzzle = (currentChallengeLevel === 4 || currentChallengeLevel === 5) &&
+      const isCompositePuzzle = (currentChallengeLevel === 4 || currentChallengeLevel === 5 || currentChallengeLevel === 6) &&
         puzzle !== null &&
         (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
       if (isCompositePuzzle && !overlapSeparated) {
@@ -1998,7 +2120,7 @@
       const expectedLane = nextChallengeLane();
       const puzzle = nextChallengePuzzle();
       if (expectedLane === null || puzzle === null || !laneSelected || isLaneBlocked(activeLaneId) || activeLaneId !== expectedLane.id || !activeLane().elements.includes(line.element)) return;
-      const isCompositePuzzle = (currentChallengeLevel === 4 || currentChallengeLevel === 5) &&
+      const isCompositePuzzle = (currentChallengeLevel === 4 || currentChallengeLevel === 5 || currentChallengeLevel === 6) &&
         (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
       if (isCompositePuzzle && !overlapSeparated) {
         lineDetail.classList.add("is-error");
@@ -2007,6 +2129,22 @@
       }
       const chosenButton = elementButtons.find((button) => button.dataset.element === element);
       if (!chosenButton) return;
+      if (currentChallengeLevel === 6) {
+        const masterElements = ["Calcium", "Hydrogen", "Magnesium", "Sodium"];
+        const target = masterElements[Number(masterTargetSlider.value)];
+        const dispersion = Number(masterDispersionSlider.value);
+        const gain = Number(masterGainSlider.value);
+        if (target !== puzzle.element || dispersion < 1.0 || gain < 70) {
+          comboStreak = 0;
+          refreshElementLocks();
+          comboReward.textContent = "Master control calibration failed. Combo streak reset.";
+          lineDetail.classList.remove("is-success");
+          lineDetail.classList.add("is-error");
+          lineDetail.textContent = `Master controls not calibrated: target ${puzzle.element}, dispersion 1.0× or greater, gain 70% or greater.`;
+          refreshMasterControls();
+          return;
+        }
+      }
       const chainElement = elementalLockChain[elementalLockChainIndex];
       const outOfSequence = currentChallengeLevel === 4 &&
         elementalLockChain.includes(element) &&
@@ -2184,10 +2322,12 @@
     startLevel3Button.addEventListener("click", () => launchChallenge(3));
     startLevel4Button.addEventListener("click", () => launchChallenge(4));
     startLevel5Button.addEventListener("click", () => launchChallenge(5));
+    startLevel6Button.addEventListener("click", () => launchChallenge(6));
     startNextLevelButton.addEventListener("click", () => launchChallenge(
       currentChallengeLevel === 1 ? 3 :
       currentChallengeLevel === 3 ? 4 :
-      5
+      currentChallengeLevel === 4 ? 5 :
+      6
     ));
 
     closeButton.addEventListener("click", () => dialog.close());
@@ -2198,7 +2338,9 @@
       if (button) switchLane(button.dataset.laneButton);
     });
     dialog.addEventListener("close", () => {
-      (currentChallengeLevel === 5
+      (currentChallengeLevel === 6
+        ? startLevel6Button
+        : currentChallengeLevel === 5
         ? startLevel5Button
         : currentChallengeLevel === 4
           ? startLevel4Button
@@ -2207,6 +2349,9 @@
             : startButton).focus();
     });
     slider.addEventListener("input", () => setRotation(Number(slider.value)));
+    [masterTargetSlider, masterDispersionSlider, masterGainSlider].forEach((control) => {
+      control.addEventListener("input", () => refreshMasterControls());
+    });
     document.querySelector("#rotate-left").addEventListener("click", () => setRotation(rotation - 1));
     document.querySelector("#rotate-right").addEventListener("click", () => setRotation(rotation + 1));
     document.querySelector("#rotate-left-fine").addEventListener("click", () => setRotation(rotation - 0.1));
