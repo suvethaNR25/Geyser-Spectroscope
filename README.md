@@ -62,4 +62,7 @@ Hydrogen Balmer lines, the three-notch Magnesium b triplet, and the two-notch
 Sodium D doublet. Identify all eight exact features in pattern order across
 three lanes (A, A, B, B, B, B, C, C). Level 4 keeps the route blocks, rising
 pressure, and combo timer rewards, with a tighter ±0.5-degree alignment
-tolerance. Level unlocks are saved in this browser.
+tolerance. In Level 4, blended Magnesium and Sodium features also require
+spectral separation: reduce the overlap resolver to 0.7 nm or less and lock
+the resolved bands before selecting and identifying the composite line. Level
+unlocks are saved in this browser.

@@ -475,6 +475,27 @@
     .lane-challenge-stage span { font-size: 7px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
     .lane-challenge-stage strong { margin-top: 3px; font-size: 9px; }
     .lane-challenge-guidance { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .overlap-resolver { margin: 0 0 12px; padding: 11px 12px; border: 1px solid #d7cdb9; border-radius: 4px; background: #fffdf7; }
+    .overlap-resolver[hidden] { display: none !important; }
+    .overlap-heading { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .overlap-heading strong { color: var(--green-dark); font: 400 14px/1.2 var(--serif); }
+    .overlap-heading output { color: var(--rust); font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .overlap-copy { margin: 5px 0 8px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .overlap-bands { position: relative; height: 74px; margin: 8px 0; overflow: hidden; border: 1px solid #ded5c3; border-radius: 3px; background: linear-gradient(90deg, #6d4ba0 0%, #4e78b0 32%, #67a08a 55%, #c6a54e 78%, #bd6047 100%); }
+    .overlap-haze { position: absolute; top: 8px; height: 58px; width: 42%; border-radius: 50%; filter: blur(7px); opacity: .62; transform: translateX(-50%); transition: left .12s ease, width .12s ease, opacity .12s ease; }
+    .overlap-haze.is-a { left: 43%; background: rgba(65, 74, 138, .82); }
+    .overlap-haze.is-b { left: 57%; background: rgba(196, 122, 73, .72); }
+    .overlap-notches { position: absolute; inset: 0; z-index: 2; }
+    .overlap-notch { position: absolute; top: 4px; bottom: 4px; width: 2px; background: rgba(24, 27, 23, .88); box-shadow: 0 0 2px #fff; opacity: 0; transition: opacity .12s ease; }
+    .overlap-resolver.is-separated .overlap-notch { opacity: 1; }
+    .overlap-resolver.is-separated .overlap-haze { opacity: .28; filter: blur(3px); }
+    .overlap-controls { display: grid; grid-template-columns: minmax(150px, 1fr) auto; gap: 10px; align-items: center; }
+    .overlap-slider { width: 100%; accent-color: var(--green); }
+    .overlap-lock-button { min-height: 38px; padding: 0 12px; border: 1px solid var(--green); border-radius: 3px; color: #fffdf6; background: var(--green); cursor: pointer; font-size: 10px; font-weight: 800; }
+    .overlap-lock-button:disabled { border-color: #bbb3a3; background: #bbb3a3; cursor: not-allowed; }
+    .overlap-status { min-height: 15px; margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .overlap-status.is-resolved { color: var(--green-dark); font-weight: 800; }
+    .overlap-status.is-error { color: #a64f37; font-weight: 800; }
     .spectrum-notch.is-out-of-lane { opacity: .16; }
     .absorption-line.is-out-of-lane { opacity: .2; }
     .element-choice[hidden] { display: none !important; }
@@ -822,6 +843,23 @@
             </ol>
             <p class="lane-challenge-guidance" id="lane-challenge-guidance" aria-live="polite">Identify any one Calcium or Magnesium feature to begin.</p>
           </section>
+          <section class="overlap-resolver" id="overlap-resolver" aria-labelledby="overlap-title" hidden>
+            <div class="overlap-heading">
+              <strong id="overlap-title">Resolve overlapping bands</strong>
+              <output id="overlap-resolution" for="overlap-resolution-slider">1.8 nm</output>
+            </div>
+            <p class="overlap-copy" id="overlap-copy">Lower the instrument resolution until the blended feature reveals its individual notches.</p>
+            <div class="overlap-bands" id="overlap-bands" aria-label="Overlapping spectral band preview">
+              <span class="overlap-haze is-a" id="overlap-haze-a"></span>
+              <span class="overlap-haze is-b" id="overlap-haze-b"></span>
+              <div class="overlap-notches" id="overlap-notches" aria-hidden="true"></div>
+            </div>
+            <div class="overlap-controls">
+              <input class="overlap-slider" id="overlap-resolution-slider" type="range" min="0.4" max="1.8" step="0.1" value="1.8" aria-label="Spectral resolution in nanometers">
+              <button class="overlap-lock-button" id="overlap-lock-button" type="button">Lock separation</button>
+            </div>
+            <p class="overlap-status" id="overlap-status" role="status" aria-live="polite">Set the resolution to 0.7 nm or less to separate this blended signature.</p>
+          </section>
           <ol class="challenge-lock-track" id="challenge-lock-track" aria-label="Challenge locks"></ol>
           <p class="challenge-timer-hint" id="challenge-timer-hint">Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds 5 seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.</p>
         </div>
@@ -905,6 +943,15 @@
     const spectralPatternsPanel = document.querySelector("#spectral-patterns");
     const spectralPatternTrack = document.querySelector("#spectral-pattern-track");
     const advancedAlignmentHint = document.querySelector("#advanced-alignment-hint");
+    const overlapResolver = document.querySelector("#overlap-resolver");
+    const overlapResolutionOutput = document.querySelector("#overlap-resolution");
+    const overlapResolutionSlider = document.querySelector("#overlap-resolution-slider");
+    const overlapCopy = document.querySelector("#overlap-copy");
+    const overlapHazeA = document.querySelector("#overlap-haze-a");
+    const overlapHazeB = document.querySelector("#overlap-haze-b");
+    const overlapNotches = document.querySelector("#overlap-notches");
+    const overlapLockButton = document.querySelector("#overlap-lock-button");
+    const overlapStatus = document.querySelector("#overlap-status");
     let spectralPatternItems = [];
     const pressurePanel = document.querySelector("#geyser-pressure");
     const pressureMeter = document.querySelector("#pressure-meter");
@@ -1028,6 +1075,8 @@
     let laneSelected = false;
     let blockedLaneId = null;
     let routeBlockedUntil = 0;
+    let overlapSeparated = false;
+    let overlapResolvedPatternId = null;
     let lastRouteSeconds = -1;
     let comboStreak = 0;
     let bestCombo = 0;
@@ -1241,6 +1290,56 @@
       });
     }
 
+    function renderOverlapResolver(forceReset = false) {
+      if (currentChallengeLevel !== 4) {
+        overlapResolver.hidden = true;
+        return;
+      }
+      const puzzle = nextChallengePuzzle();
+      const compositePuzzle = puzzle !== null && (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
+      overlapResolver.hidden = !compositePuzzle;
+      if (!compositePuzzle) return;
+
+      if (forceReset || overlapResolvedPatternId !== puzzle.patternId) {
+        overlapResolvedPatternId = puzzle.patternId;
+        overlapSeparated = false;
+        overlapResolutionSlider.value = "1.8";
+        overlapResolver.classList.remove("is-separated");
+        overlapStatus.className = "overlap-status";
+        overlapStatus.textContent = "Set the resolution to 0.7 nm or less to separate this blended signature.";
+      }
+
+      const resolution = Number(overlapResolutionSlider.value);
+      const isMagnesium = puzzle.patternId === "magnesium-triplet";
+      const wavelengths = isMagnesium ? [516.7, 517.3, 518.4] : [589.0, 589.6];
+      const center = isMagnesium ? 517.55 : 589.3;
+      overlapCopy.textContent = isMagnesium
+        ? "The Magnesium b feature is a three-notch blend. Use 0.7 nm resolution or less to separate all three lines."
+        : "The Sodium D feature is a two-notch blend. Use 0.7 nm resolution or less to separate both lines.";
+      overlapResolutionOutput.textContent = `${resolution.toFixed(1)} nm`;
+      overlapHazeA.style.width = `${Math.max(18, 42 - resolution * 8)}%`;
+      overlapHazeB.style.width = `${Math.max(18, 42 - resolution * 8)}%`;
+      overlapHazeA.style.left = `${50 - (resolution - 0.4) * 4}%`;
+      overlapHazeB.style.left = `${50 + (resolution - 0.4) * 4}%`;
+      overlapNotches.replaceChildren();
+      wavelengths.forEach((wavelength) => {
+        const notch = document.createElement("span");
+        notch.className = "overlap-notch";
+        const position = ((wavelength - (center - 1.8)) / 3.6) * 100;
+        notch.style.left = `${Math.max(4, Math.min(96, position))}%`;
+        overlapNotches.append(notch);
+      });
+      overlapResolver.classList.toggle("is-separated", overlapSeparated);
+      overlapLockButton.disabled = overlapSeparated;
+      overlapLockButton.textContent = overlapSeparated ? "Bands separated" : "Lock separation";
+      if (overlapSeparated) {
+        overlapStatus.className = "overlap-status is-resolved";
+        overlapStatus.textContent = isMagnesium
+          ? "Resolved: Magnesium 516.7 / 517.3 / 518.4 nm."
+          : "Resolved: Sodium 589.0 / 589.6 nm.";
+      }
+    }
+
     function configureChallengeLevel(levelNumber) {
       const config = challengeLevels[levelNumber];
       if (!config || (levelNumber === 3 && !level3Unlocked) || (levelNumber === 4 && !level4Unlocked)) return false;
@@ -1265,6 +1364,9 @@
       challengeLockCountOutput.textContent = `0/${challengeLockTarget} opened`;
       laneChallenge.hidden = currentChallengeLevel !== 1;
       spectralPatternsPanel.hidden = spectralPatterns.length === 0;
+      overlapResolver.hidden = true;
+      overlapSeparated = false;
+      overlapResolvedPatternId = null;
       advancedAlignmentHint.hidden = currentChallengeLevel !== 4;
       renderLaneButtons();
       renderChallengeLocks();
@@ -1353,8 +1455,13 @@
       const selectedInLane = laneSelected && selectedLineIndex !== null && lane.elements.includes(absorptionLines[selectedLineIndex].element);
       elementButtons.forEach((button) => {
         const inLane = lane.elements.includes(button.dataset.element);
+          const puzzle = nextChallengePuzzle();
+          const compositeNeedsResolution = currentChallengeLevel === 4 &&
+            puzzle !== null &&
+            (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
+          const overlapReady = !compositeNeedsResolution || overlapSeparated;
         button.hidden = !inLane;
-        button.disabled = !spectrumAligned || !selectedInLane || !inLane || !isNextLane || isLaneBlocked(activeLaneId) || challengeEnded;
+          button.disabled = !spectrumAligned || !selectedInLane || !inLane || !isNextLane || !overlapReady || isLaneBlocked(activeLaneId) || challengeEnded;
       });
     }
 
@@ -1380,6 +1487,7 @@
       } else {
         laneTurnGuidance.textContent = `${nextLane.name} is next for Puzzle ${identifiedLines.size + 1}. Switch lanes to match a ${puzzle.element} feature.`;
       }
+      renderOverlapResolver();
       laneButtons.forEach((button) => {
         const buttonLane = spectroscopeLanes.find((candidate) => candidate.id === button.dataset.laneButton);
         const buttonMatched = laneMatchCount(buttonLane);
@@ -1636,6 +1744,12 @@
       laneSelected = false;
       blockedLaneId = null;
       routeBlockedUntil = 0;
+      overlapSeparated = false;
+      overlapResolvedPatternId = null;
+      overlapResolutionSlider.value = "1.8";
+      overlapResolver.classList.remove("is-separated");
+      overlapStatus.className = "overlap-status";
+      overlapStatus.textContent = "Set the resolution to 0.7 nm or less to separate this blended signature.";
       lastRouteSeconds = -1;
       identifiedLines.clear();
       unlockedElements.clear();
@@ -1692,6 +1806,14 @@
         }
         return;
       }
+      const puzzle = nextChallengePuzzle();
+      const isCompositePuzzle = currentChallengeLevel === 4 &&
+        puzzle !== null &&
+        (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
+      if (isCompositePuzzle && !overlapSeparated) {
+        lineDetail.textContent = "Resolve the overlapping notches with the band separator before selecting this composite line.";
+        return;
+      }
       if (!activeLane().elements.includes(absorptionLines[index].element)) return;
       startCountdown();
       selectedLineIndex = index;
@@ -1722,6 +1844,13 @@
       const expectedLane = nextChallengeLane();
       const puzzle = nextChallengePuzzle();
       if (expectedLane === null || puzzle === null || !laneSelected || isLaneBlocked(activeLaneId) || activeLaneId !== expectedLane.id || !activeLane().elements.includes(line.element)) return;
+      const isCompositePuzzle = currentChallengeLevel === 4 &&
+        (puzzle.patternId === "magnesium-triplet" || puzzle.patternId === "sodium-doublet");
+      if (isCompositePuzzle && !overlapSeparated) {
+        lineDetail.classList.add("is-error");
+        lineDetail.textContent = "The composite band is still blended. Resolve it to 0.7 nm or less before identification.";
+        return;
+      }
       const chosenButton = elementButtons.find((button) => button.dataset.element === element);
       if (!chosenButton) return;
       if (
@@ -1884,6 +2013,33 @@
     document.querySelector("#rotate-right-fine").addEventListener("click", () => setRotation(rotation + 0.1));
     elementButtons.forEach((button) => {
       button.addEventListener("click", () => identifySelectedLine(button.dataset.element));
+    });
+    overlapResolutionSlider.addEventListener("input", () => {
+      overlapSeparated = false;
+      overlapResolver.classList.remove("is-separated");
+      overlapLockButton.disabled = false;
+      overlapStatus.className = "overlap-status";
+      overlapStatus.textContent = "Set the resolution to 0.7 nm or less to separate this blended signature.";
+      renderOverlapResolver(false);
+      refreshLaneControls();
+    });
+    overlapLockButton.addEventListener("click", () => {
+      const resolution = Number(overlapResolutionSlider.value);
+      if (resolution > 0.7) {
+        overlapSeparated = false;
+        overlapStatus.className = "overlap-status is-error";
+        overlapStatus.textContent = `Resolution is ${resolution.toFixed(1)} nm. Reduce it to 0.7 nm or less for accurate separation.`;
+        overlapResolver.classList.remove("is-separated");
+        refreshLaneControls();
+        return;
+      }
+      overlapSeparated = true;
+      renderOverlapResolver(false);
+      overlapStatus.className = "overlap-status is-resolved";
+      overlapStatus.textContent = nextChallengePuzzle()?.patternId === "magnesium-triplet"
+        ? "Resolved: Magnesium 516.7 / 517.3 / 518.4 nm."
+        : "Resolved: Sodium 589.0 / 589.6 nm.";
+      refreshLaneControls();
     });
 
     stage.addEventListener("keydown", (event) => {
