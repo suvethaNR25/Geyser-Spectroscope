@@ -86,6 +86,11 @@ Level 6 combines three exact-line lanes with rising pressure and temporary
 route blockages. Its required transfer sequence is A, A, B, B, C, C, A, B;
 routes close for 2 seconds after a correct match, pressure rises 70% faster,
 and wrong lanes remain unavailable until the active lane link is complete.
+Completing Level 6 unlocks Level 7, the ultimate twelve-match challenge.
+Level 7 uses ±0.2-degree alignment, a 150-second countdown, 12 exact
+spectral matches across three linked lanes, secondary Calcium, Hydrogen,
+Magnesium, and Sodium lines, 1-second route blocks, and pressure cycles twice
+as fast.
 
 Level 4 is the accelerated advanced challenge: Lane C routes close after 3
 seconds instead of 5, geyser pressure rises 35% faster, and a 4-match combo
