@@ -82,6 +82,10 @@ Level 6 presents three interconnected Master lanes—Violet, Visible, and Full
 spectrum—with an explicit synchronization panel. Each lane requires exact
 absorption-line matches, transfer-compatible elemental targets, dispersion,
 and gain before its link is complete.
+Level 6 combines three exact-line lanes with rising pressure and temporary
+route blockages. Its required transfer sequence is A, A, B, B, C, C, A, B;
+routes close for 2 seconds after a correct match, pressure rises 70% faster,
+and wrong lanes remain unavailable until the active lane link is complete.
 
 Level 4 is the accelerated advanced challenge: Lane C routes close after 3
 seconds instead of 5, geyser pressure rises 35% faster, and a 4-match combo

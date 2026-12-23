@@ -1094,6 +1094,7 @@
     const level4PressureMultiplier = 1.35;
     const level5PressureMultiplier = 1.5;
     const level6PressureMultiplier = 1.7;
+    const level6RouteBlockSeconds = 2;
     const level1Lanes = [
       { id: "lane-a", name: "Lane A", elements: ["Calcium", "Magnesium"], requiredMatches: 3 },
       { id: "lane-b", name: "Lane B", elements: ["Hydrogen", "Sodium"], requiredMatches: 3 }
@@ -1615,7 +1616,7 @@
     }
 
     function openChallengeLockCount() {
-      return spectroscopeLanes.reduce((opened, lane) => opened + Math.min(laneMatchCount(lane), lane.requiredMatches), 0);
+      return identifiedLines.size;
     }
 
     function isChallengeComplete() {
@@ -1678,7 +1679,9 @@
         button.classList.toggle("is-active", isActive && laneSelected);
         button.classList.toggle("is-next-target", isNextTarget);
         button.classList.toggle("is-blocked", isBlocked);
-        button.disabled = isBlocked || challengeEnded;
+        button.disabled = isBlocked ||
+          challengeEnded ||
+          (currentChallengeLevel === 6 && nextLane !== null && buttonLane.id !== nextLane.id);
         button.setAttribute("aria-pressed", String(isActive && laneSelected));
         button.setAttribute(
           "aria-label",
@@ -1715,6 +1718,13 @@
       if (challengeEnded) return;
       const requestedLane = spectroscopeLanes.find((candidate) => candidate.id === laneId);
       if (!requestedLane) return;
+      if (currentChallengeLevel === 6) {
+        const requiredLane = nextChallengeLane();
+        if (requiredLane !== null && laneId !== requiredLane.id) {
+          lineDetail.textContent = `${requiredLane.name} is the active transfer link. ${requestedLane.name} is not connected to this puzzle.`;
+          return;
+        }
+      }
       if (isLaneBlocked(laneId)) {
         const seconds = Math.max(0, Math.ceil((routeBlockedUntil - Date.now()) / 1000));
         lineDetail.textContent = `${requestedLane.name} route is temporarily blocked. Select an open lane or wait ${seconds} seconds.`;
@@ -2021,7 +2031,7 @@
         : currentChallengeLevel === 5
           ? `Laboratory running. Unlock Machine A, Machine B, then Machine C. Keep alignment within ±${alignmentTolerance.toFixed(1)}°, routes close for 2s, and pressure cycles 50% faster.`
           : currentChallengeLevel === 6
-            ? `Master run: calibrate the elemental target, dispersion, and gain before each identification. Alignment tolerance is ±${alignmentTolerance.toFixed(1)}°.`
+            ? `Master run: follow the A → B → C transfer sequence, calibrate target, dispersion, and gain, and match exact absorption features. Alignment tolerance is ±${alignmentTolerance.toFixed(1)}°; routes close for ${level6RouteBlockSeconds}s and pressure cycles 70% faster.`
         : `Timer running. Select an open lane for each puzzle; routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds while pressure keeps rising. Earn 10 points for each second left at completion.`;
       renderCountdown();
       countdownInterval = window.setInterval(updateCountdown, 250);
@@ -2076,7 +2086,7 @@
         : currentChallengeLevel === 5
           ? `Align within ±${alignmentTolerance.toFixed(1)}° to reveal the lines. Unlock Machine A, resolve its calibrations, then transfer to Machine B and Machine C in sequence. Routes close for 2s; pressure cycles 50% faster.`
           : currentChallengeLevel === 6
-            ? `Align within ±${alignmentTolerance.toFixed(1)}°. Set the elemental target, dispersion 1.0× or greater, and gain 70% or greater before each identification.`
+            ? `Align within ±${alignmentTolerance.toFixed(1)}°. Follow the A → B → C lane links; set the elemental target, dispersion 1.0× or greater, and gain 70% or greater before each identification. Routes close for ${level6RouteBlockSeconds}s and pressure cycles 70% faster.`
         : `Select an open lane before each puzzle. Routes close briefly after correct matches. Every third combo match adds ${comboTimeRewardSeconds} seconds; pressure keeps rising and does not drop from extensions. Earn 10 points for each second remaining when you finish.`;
       renderCountdown();
       refreshElementLocks();
@@ -2216,7 +2226,8 @@
 
       identifiedLines.add(selectedLineIndex);
       blockedLaneId = activeLaneId;
-      const routeBlockSeconds = currentChallengeLevel === 5 ? 2 :
+      const routeBlockSeconds = currentChallengeLevel === 6 ? level6RouteBlockSeconds :
+        currentChallengeLevel === 5 ? 2 :
         currentChallengeLevel === 4 ? level4RouteBlockSeconds : laneRouteBlockDurationSeconds;
       routeBlockedUntil = Date.now() + routeBlockSeconds * 1000;
       lastRouteSeconds = routeBlockSeconds;
